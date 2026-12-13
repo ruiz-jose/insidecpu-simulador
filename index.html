@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Simulador interactivo del ciclo de instrucción (ciclo de búsqueda y ciclo de ejecución) de una CPU de acumulador. InsideCPU, capítulo 1.">
+<title>Dentro de la CPU · InsideCPU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: un "reproductor" con el esquema de la CPU como escenario, subtítulos de narración debajo y una línea de tiempo coloreada por etapa; abajo, laboratorio y repertorio. */
+:root{
+  --bg:#EDF0F5; --panel:#FFFFFF; --chip:#E1E6EE; --stage:#F6F8FB; --cell:#FFFFFF;
+  --ink:#172033; --muted:#5B657A; --line:#C6CEDB; --trace:#A3AEC0;
+  --fetch:#2F5BD3; --decode:#B7790A; --exec:#12866C; --end:#172033; --intro:#8A94A8;
+  --copper:#B85C2C; --glow:#FBE3D2; --selfill:#EEF3FF; --ok:#12866C; --bad:#C2412D;
+  --f-display:"Space Grotesk",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --ph:var(--intro);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1420; --panel:#162030; --chip:#121A28; --stage:#0B111B; --cell:#18222F;
+  --ink:#E6EAF2; --muted:#98A2B6; --line:#2C384D; --trace:#3F4D66;
+  --fetch:#7398FF; --decode:#EDB23E; --exec:#3CCBA2; --end:#E6EAF2; --intro:#6E7990;
+  --copper:#E08A55; --glow:#3B2717; --selfill:#1A2744; --ok:#3CCBA2; --bad:#F07A63;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0E1420; --panel:#162030; --chip:#121A28; --stage:#0B111B; --cell:#18222F;
+  --ink:#E6EAF2; --muted:#98A2B6; --line:#2C384D; --trace:#3F4D66;
+  --fetch:#7398FF; --decode:#EDB23E; --exec:#3CCBA2; --end:#E6EAF2; --intro:#6E7990;
+  --copper:#E08A55; --glow:#3B2717; --selfill:#1A2744; --ok:#3CCBA2; --bad:#F07A63;
+  color-scheme:dark;}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px;display:grid;gap:22px}
+[data-phase="fetch"]{--ph:var(--fetch)} [data-phase="decode"]{--ph:var(--decode)} [data-phase="exec"]{--ph:var(--exec)} [data-phase="end"]{--ph:var(--end)} [data-phase="intro"]{--ph:var(--intro)}
+
+header .eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,4.4vw,44px);line-height:1.05;margin:6px 0 8px;text-wrap:balance}
+header p{margin:0;max-width:68ch;color:var(--muted)}
+
+.player{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stage{position:relative;background:var(--stage);border-bottom:1px solid var(--line)}
+.stage-scroll{overflow-x:auto}
+#cpu{display:block;width:100%;min-width:660px;height:auto}
+
+/* SVG */
+.chip{fill:var(--chip);stroke:var(--line);stroke-width:1.5}
+.memchip{fill:var(--chip);stroke:var(--line);stroke-width:1.5}
+.lbl{font-family:var(--f-display);font-weight:700;font-size:15px;fill:var(--muted);letter-spacing:.06em}
+.unit rect.box,.unit polygon{fill:var(--panel);stroke:var(--line);stroke-width:1.5;transition:stroke .25s,stroke-width .25s}
+.unit.on rect.box,.unit.on polygon{stroke:var(--ph);stroke-width:3}
+.unit.flash rect.box,.unit.flash polygon{animation:flash 1s ease-out}
+@keyframes flash{0%{fill:var(--glow)}100%{fill:var(--panel)}}
+.rlbl{font-family:var(--f-body);font-weight:600;font-size:12px;fill:var(--ink)}
+.rlbl .n{font-weight:400;font-size:10px;fill:var(--muted)}
+.rval{font-family:var(--f-mono);font-weight:600;font-size:17px;fill:var(--ink)}
+.rsub{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+.wires line,.wires polyline{stroke:var(--trace);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s}
+.wires.on line,.wires.on polyline{stroke:var(--ph)}
+#w-ctrl.active{stroke:var(--copper);stroke-dasharray:10 7;animation:march .6s linear infinite}
+@keyframes march{to{stroke-dashoffset:-17}}
+.wlbl{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+.lamp rect{fill:var(--chip);stroke:var(--line)}
+.lamp text{font-family:var(--f-mono);font-size:9px;font-weight:600;fill:var(--muted);text-anchor:middle}
+.lamp.on rect{fill:var(--ph);stroke:var(--ph)}
+.lamp.on text{fill:var(--panel)}
+.cell rect{fill:var(--cell);stroke:var(--line);transition:stroke .2s}
+.cell.sel rect{stroke:var(--ph);stroke-width:2.5;fill:var(--selfill)}
+.cell.flash rect{animation:flash 1.2s ease-out}
+.caddr{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+.cval{font-family:var(--f-mono);font-size:13px;fill:var(--ink)}
+.cdis{font-family:var(--f-mono);font-size:11px;fill:var(--muted);text-anchor:end}
+.cell.code .cdis{fill:var(--ink);font-weight:600}
+.cell.pcat .caddr{fill:var(--fetch);font-weight:600}
+#pill rect{fill:var(--copper)}
+#pill text{font-family:var(--f-mono);font-size:12px;font-weight:600;fill:#fff;text-anchor:middle;dominant-baseline:central}
+#incb{font-family:var(--f-mono);font-weight:600;font-size:16px;fill:var(--copper)}
+.sigt{font-family:var(--f-mono);font-size:11px;font-weight:600;fill:var(--copper)}
+
+/* Quiz overlay */
+.quiz[hidden]{display:none}
+.quiz{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--stage) 72%,transparent);padding:16px}
+.quiz .card{background:var(--panel);border:2px solid var(--copper);border-radius:12px;padding:18px 18px 16px;max-width:470px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.18);display:grid;gap:12px}
+.quiz .tag{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--copper);font-weight:600}
+.quiz .prompt{font-weight:500;font-size:16px;margin:0}
+.quiz .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quiz .opts button{font-family:var(--f-mono);font-size:14px;padding:10px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--stage);color:var(--ink);cursor:pointer}
+.quiz .opts button:hover{border-color:var(--ink)}
+.quiz .opts button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--panel))}
+.quiz .opts button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--panel));text-decoration:line-through}
+.quiz .fb{margin:0;font-size:14px;color:var(--muted)}
+.quiz .fb strong{color:var(--ink)}
+.quiz .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+code,.mono{font-family:var(--f-mono);font-size:.92em}
+.caption{padding:14px 18px 6px;display:grid;gap:6px;min-height:104px}
+.capmeta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:var(--muted)}
+.chipph{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:var(--ph);color:var(--panel)}
+#rtl{font-family:var(--f-mono);font-size:13px;color:var(--ink);background:var(--stage);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+#rtl:empty{display:none}
+#narr{margin:0;font-size:16.5px;line-height:1.55;max-width:80ch}
+#narr code,.quiz code{background:var(--stage);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:8px 18px 12px}
+.btns{display:flex;gap:6px}
+.controls button,.lab button{font-family:var(--f-body);font-size:14px;font-weight:500;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;cursor:pointer}
+.controls button:hover,.lab button:hover{border-color:var(--ink)}
+#play{background:var(--ink);color:var(--panel);border-color:var(--ink);min-width:118px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.controls label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);cursor:pointer}
+.controls select{font:inherit;font-size:14px;padding:5px 6px;border-radius:7px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+.stat{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.spacer{flex:1}
+.timeline-wrap{padding:0 18px 16px;display:grid;gap:6px}
+#timeline{display:flex;gap:1px;height:16px;cursor:pointer}
+#timeline .seg{flex:1;min-width:2px;background:var(--line);opacity:.45;position:relative;border-radius:2px}
+#timeline .seg.past{opacity:1}
+#timeline .seg.cur{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+#timeline .seg.q::after{content:"";position:absolute;left:50%;top:-6px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--copper)}
+.seg.fetch{background:var(--fetch)!important}.seg.decode{background:var(--decode)!important}.seg.exec{background:var(--exec)!important}.seg.end{background:var(--end)!important}.seg.intro{background:var(--intro)!important}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+.lower{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.lower{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;min-width:0}
+.panel h2{font-family:var(--f-display);font-size:21px;margin:0}
+.panel p{margin:0;color:var(--muted);font-size:14px}
+.lab .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab select,.lab input{font-family:var(--f-mono);font-size:13px;padding:4px 6px;border-radius:6px;border:1.5px solid var(--line);background:var(--stage);color:var(--ink)}
+.lab input{width:62px}
+.lab input:disabled{opacity:.35}
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-weight:600;text-align:left;color:var(--muted);font-size:12px;padding:4px 6px;border-bottom:1px solid var(--line)}
+td{padding:3px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);vertical-align:middle}
+td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.dim{color:var(--muted)}
+#runProg{background:var(--copper);border-color:var(--copper);color:#fff}
+#dirty{font-size:13px;color:var(--copper)}
+.fmt{display:flex;font-family:var(--f-mono);font-size:13px;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;max-width:360px}
+.fmt div{flex:1;padding:8px;text-align:center}
+.fmt div+div{border-left:1.5px solid var(--line)}
+.fmt small{display:block;font-family:var(--f-body);color:var(--muted);font-size:11.5px}
+details{font-size:14px;color:var(--muted)}
+details summary{cursor:pointer;color:var(--ink);font-weight:500}
+details ul{margin:8px 0 0;padding-left:20px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+body{margin:0}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app" data-phase="intro">
+  <header>
+    <div class="eyebrow">InsideCPU · Capítulo 1</div>
+    <h1>El ciclo de instrucción</h1>
+    <p>Una CPU no hace otra cosa que repetir dos etapas: el ciclo de búsqueda, que trae una instrucción desde la memoria, y el ciclo de ejecución, que la interpreta y la lleva a cabo. Reproducí el recorrido, frená cuando quieras y respondé las preguntas que aparecen en el camino.</p>
+  </header>
+
+  <section class="player" aria-label="Reproductor">
+    <div class="stage">
+      <div class="stage-scroll">
+<svg id="cpu" viewBox="0 0 1000 556" role="img" aria-label="Esquema de la CPU conectada a la memoria">
+  <rect class="chip" x="16" y="16" width="628" height="524" rx="14"/>
+  <text class="lbl" x="34" y="44">CPU</text>
+  <rect class="memchip" x="660" y="16" width="324" height="524" rx="14"/>
+  <text class="lbl" x="676" y="44">MEMORIA PRINCIPAL</text>
+
+  <g class="wires" id="wires">
+    <line x1="44" y1="220" x2="584" y2="220"/>
+    <polyline points="200,190 200,220"/>
+    <polyline points="370,180 370,220"/>
+    <polyline points="512,180 512,220"/>
+    <polyline points="115,262 115,220"/>
+    <polyline points="60,425 44,425 44,220"/>
+    <polyline points="480,265 480,220"/>
+    <polyline points="380,370 350,370 350,220"/>
+    <polyline points="170,340 170,400"/>
+    <polyline points="260,425 292,425 292,246 225,246 225,262"/>
+    <line id="w-addr" x1="580" y1="290" x2="660" y2="290"/>
+    <line id="w-data" x1="580" y1="370" x2="660" y2="370"/>
+    <polyline id="w-ctrl" points="40,150 28,150 28,522 660,522"/>
+  </g>
+  <text class="wlbl" x="576" y="238" text-anchor="end">bus interno</text>
+  <text class="wlbl" x="620" y="282" text-anchor="middle">direcciones</text>
+  <text class="wlbl" x="620" y="362" text-anchor="middle">datos</text>
+  <text class="wlbl" x="340" y="514" text-anchor="middle">bus de control</text>
+
+  <g class="unit" id="e-UC">
+    <rect class="box" x="40" y="60" width="240" height="130" rx="10"/>
+    <text class="rlbl" x="52" y="82">Unidad de Control</text>
+    <g class="lamp" id="lamp-fetch"><rect x="52" y="94" width="106" height="20" rx="4"/><text x="105" y="108">BÚSQUEDA</text></g>
+    <g class="lamp" id="lamp-exec"><rect x="166" y="94" width="106" height="20" rx="4"/><text x="219" y="108">EJECUCIÓN</text></g>
+    <text class="rsub" x="52" y="140">decodificador</text>
+    <text class="rval" id="t-uc" x="52" y="160" style="font-size:14px">—</text>
+    <text class="rsub" id="t-sig" x="52" y="180">señal: —</text>
+  </g>
+
+  <g class="unit" id="e-IR">
+    <rect class="box" x="300" y="110" width="140" height="70" rx="8"/>
+    <text class="rlbl" x="310" y="127">IR <tspan class="n">instrucción actual</tspan></text>
+    <text class="rval" id="v-IR" x="370" y="153" text-anchor="middle">---- ----</text>
+    <text class="rsub" id="d-IR" x="370" y="171" text-anchor="middle">—</text>
+  </g>
+  <g class="unit" id="e-PC">
+    <rect class="box" x="452" y="110" width="128" height="70" rx="8"/>
+    <text class="rlbl" x="461" y="127">PC <tspan class="n">contador de prog.</tspan></text>
+    <text class="rval" id="v-PC" x="516" y="153" text-anchor="middle">0000</text>
+    <text class="rsub" id="d-PC" x="516" y="171" text-anchor="middle">= 0</text>
+  </g>
+
+  <g class="unit" id="e-ALU">
+    <polygon points="80,262 150,262 170,284 190,262 260,262 226,340 114,340"/>
+    <text class="rlbl" x="170" y="306" text-anchor="middle">ALU</text>
+    <text class="rsub" id="t-alu" x="170" y="326" text-anchor="middle"></text>
+  </g>
+  <g class="unit" id="e-ACC">
+    <rect class="box" x="60" y="400" width="200" height="54" rx="8"/>
+    <text class="rlbl" x="70" y="417">ACC <tspan class="n">acumulador</tspan></text>
+    <text class="rval" id="v-ACC" x="70" y="442">0000 0000</text>
+    <text class="rsub" id="d-ACC" x="250" y="442" text-anchor="end">= 0</text>
+    <text class="rsub" id="z-ACC" x="250" y="417" text-anchor="end">Z=1</text>
+  </g>
+  <g class="unit" id="e-MAR">
+    <rect class="box" x="380" y="265" width="200" height="54" rx="8"/>
+    <text class="rlbl" x="390" y="282">MAR <tspan class="n">dirección de memoria</tspan></text>
+    <text class="rval" id="v-MAR" x="390" y="307">----</text>
+    <text class="rsub" id="d-MAR" x="570" y="307" text-anchor="end"></text>
+  </g>
+  <g class="unit" id="e-MBR">
+    <rect class="box" x="380" y="345" width="200" height="54" rx="8"/>
+    <text class="rlbl" x="390" y="362">MBR <tspan class="n">intermedio de memoria</tspan></text>
+    <text class="rval" id="v-MBR" x="390" y="387">---- ----</text>
+    <text class="rsub" id="d-MBR" x="570" y="387" text-anchor="end"></text>
+  </g>
+  <text class="rsub" id="t-clock" x="60" y="492">reloj: —</text>
+
+  <g id="memg"></g>
+  <text class="sigt" id="t-memsig" x="676" y="526"></text>
+
+  <text id="incb" x="590" y="128" opacity="0">+1</text>
+  <g id="pill" opacity="0"><rect height="22" rx="11"/><text></text></g>
+</svg>
+      </div>
+      <div class="quiz" id="quiz" hidden>
+        <div class="card" role="dialog" aria-modal="false" aria-labelledby="qprompt">
+          <div class="tag">Pausa · ¿qué pasa ahora?</div>
+          <p class="prompt" id="qprompt"></p>
+          <div class="opts" id="qopts"></div>
+          <p class="fb" id="qfb" hidden></p>
+          <div class="row" id="qrow"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="caption" aria-live="polite">
+      <div class="capmeta"><span class="chipph" id="phaseChip">Presentación</span><span id="cycleLbl"></span><code id="rtl"></code></div>
+      <p id="narr"></p>
+    </div>
+
+    <div class="controls">
+      <div class="btns">
+        <button id="restart" title="Volver al principio">⟲</button>
+        <button id="prev" title="Paso anterior (←)">◀ Paso</button>
+        <button id="play" title="Reproducir o pausar (barra espaciadora)">▶ Reproducir</button>
+        <button id="next" title="Paso siguiente (→)">Paso ▶</button>
+      </div>
+      <label for="speed">Velocidad
+        <select id="speed"><option value="0.6">0,6×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2.2">2×</option></select>
+      </label>
+      <label for="qOn"><input type="checkbox" id="qOn" checked> Preguntas</label>
+      <label for="vOn" id="vWrap"><input type="checkbox" id="vOn"> Voz</label>
+      <span class="spacer"></span>
+      <span class="stat" id="score"></span>
+      <span class="stat" id="counter"></span>
+    </div>
+    <div class="timeline-wrap">
+      <div id="timeline" aria-label="Línea de tiempo: tocá un paso para saltar"></div>
+      <div class="legend">
+        <span><i style="background:var(--intro)"></i>presentación</span>
+        <span><i style="background:var(--fetch)"></i>ciclo de búsqueda</span>
+        <span><i style="background:var(--exec)"></i>ciclo de ejecución</span>
+        <span><i style="background:var(--copper);border-radius:50%"></i>pregunta</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="lower">
+    <div class="panel lab">
+      <h2>Laboratorio: cambiá el programa</h2>
+      <p>Elegí un ejemplo o escribí tu propio programa celda por celda. Al ejecutarlo, el video se vuelve a armar con lo que hace la CPU de verdad, incluidos tus errores.</p>
+      <div class="top">
+        <select id="preset" aria-label="Programa de ejemplo">
+          <option value="suma">Sumar dos números</option>
+          <option value="resta">Restar dos números</option>
+          <option value="bucle">Cuenta regresiva (bucle)</option>
+        </select>
+        <button id="runProg">Ejecutar este programa ▶</button>
+        <span id="dirty" hidden>Hay cambios sin ejecutar</span>
+      </div>
+      <div class="tscroll">
+        <table>
+          <thead><tr><th>Dir.</th><th>Contenido</th><th>Operando</th><th>En bits</th></tr></thead>
+          <tbody id="edBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Repertorio de instrucciones</h2>
+      <p>Cada instrucción ocupa una celda de 8 bits: los 4 de la izquierda dicen qué hacer y los 4 de la derecha, sobre qué dirección.</p>
+      <div class="fmt"><div>0011<small>código de operación</small></div><div>1110<small>dirección (operando)</small></div></div>
+      <div class="tscroll">
+        <table>
+          <thead><tr><th>Código</th><th>Instrucción</th><th>Qué hace</th></tr></thead>
+          <tbody id="isaBody"></tbody>
+        </table>
+      </div>
+      <details>
+        <summary>Cómo está simplificada esta CPU</summary>
+        <ul>
+          <li>Memoria de 16 celdas de 8 bits, con programa y datos juntos (von Neumann).</li>
+          <li>Un solo registro de trabajo, el acumulador, y números sin signo de 0 a 255.</li>
+          <li>Cada paso del video es una microoperación. En una CPU real varias pasan en el mismo pulso de reloj, y además hay caché, pipeline y muchos más registros.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const OPS=['HALT','LOAD','STORE','ADD','SUB','JMP','JZ'];
+const ISA={HALT:'Detiene la CPU.',LOAD:'Copia el dato de la dirección al acumulador. ACC ← M[dir]',STORE:'Guarda el acumulador en la dirección. M[dir] ← ACC',ADD:'Suma el dato al acumulador. ACC ← ACC + M[dir]',SUB:'Resta el dato al acumulador. ACC ← ACC − M[dir]',JMP:'Salta a la dirección. PC ← dir',JZ:'Salta solo si el acumulador es 0. Si Z=1: PC ← dir'};
+const bin=(v,n=8)=>{const s=(v>>>0).toString(2).padStart(n,'0');return n===8?s.slice(0,4)+' '+s.slice(4):s;};
+const enc=(op,arg)=>(OPS.indexOf(op)<<4)|(arg&15);
+const dis=v=>{const o=v>>4,a=v&15;if(o>=OPS.length)return '¿?';return o===0?'HALT':OPS[o]+' '+a;};
+const fmtIns=(op,a)=>op==='HALT'?'HALT':op+' '+a;
+
+const PRESETS={
+  suma:{cells:{0:'LOAD 14',1:'ADD 15',2:'STORE 13',3:'HALT',13:0,14:5,15:3},desc:'Suma lo que hay en las celdas 14 y 15 y guarda el resultado en la 13.'},
+  resta:{cells:{0:'LOAD 14',1:'SUB 15',2:'STORE 13',3:'HALT',13:0,14:9,15:4},desc:'Resta el contenido de la celda 15 al de la 14 y guarda el resultado en la 13.'},
+  bucle:{cells:{0:'LOAD 15',1:'SUB 14',2:'STORE 15',3:'JZ 5',4:'JMP 1',5:'HALT',14:1,15:3},desc:'Le resta 1 a la celda 15 una y otra vez, hasta que llega a 0. Fijate cómo el PC vuelve atrás.'}
+};
+function presetProg(k){
+  const p=[];for(let i=0;i<16;i++){const c=PRESETS[k].cells[i];
+    if(typeof c==='string'){const [op,a]=c.split(' ');p.push({kind:'ins',op,arg:+(a||0)});}
+    else p.push({kind:'dato',val:c||0});}
+  return p;
+}
+const cellVal=c=>c.kind==='ins'?enc(c.op,c.arg):(c.val&255);
+
+function mkQ(seed,prompt,correct,ds,why){
+  const o=[String(correct)];
+  for(const d of ds){const x=String(d);if(!o.includes(x))o.push(x);if(o.length===4)break;}
+  let r=(seed*7919+13)%233280;const idx=o.map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){r=(r*9301+49297)%233280;const j=Math.floor(r/233280*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
+  const opts=idx.map(i=>o[i]);return {prompt,opts,ok:opts.indexOf(String(correct)),why};
+}
+
+/* ---------- Simulación: arma la lista de pasos ---------- */
+function build(prog,desc){
+  const mem0=prog.map(cellVal);
+  const s={pc:0,ir:null,mar:null,mdr:null,acc:0,z:1,mem:mem0.slice(),uc:'',alu:'',sig:'',sel:null,cycle:0};
+  const out=[];
+  const add=o=>{out.push(Object.assign({anims:[],hl:[],q:null,cycle:s.cycle,label:'',rtl:''},o,{s:JSON.parse(JSON.stringify(s))}));s.sig='';s.alu='';s.sel=null;};
+  const I=(hl,text)=>add({phase:'intro',hl,text});
+  const code=prog.map((c,i)=>c.kind==='ins'?`⟨${fmtIns(c.op,c.arg)}⟩`:null).filter(Boolean).slice(0,8);
+  I([],'Vamos a meternos adentro de una computadora. Esta es una CPU muy simplificada, conectada a una memoria de 16 celdas. Tocá Reproducir (o la barra espaciadora) y mirá qué pasa cuando ejecuta un programa.');
+  I(['mem'],'A la derecha está la memoria principal. Cada celda tiene una dirección, de 0 a 15, y guarda 8 bits. El programa y los datos conviven en la misma memoria: es la idea de von Neumann.');
+  I(['PC'],'El PC, contador de programa, guarda la dirección de la próxima instrucción que hay que buscar. Arranca en 0.');
+  I(['MAR','MBR'],'El MAR, registro de dirección de memoria, y el MBR, registro intermedio de memoria, son la puerta entre la CPU y la memoria. En el MAR se pone la dirección a la que se quiere acceder, y por el MBR entra o sale el dato.');
+  I(['IR','UC'],'El IR, registro de instrucción, guarda la instrucción que se está ejecutando. La Unidad de Control la interpreta y da las órdenes: qué registro se copia en cuál, y cuándo leer o escribir la memoria.');
+  I(['ALU','ACC'],'La ALU, unidad aritmético-lógica, hace las cuentas. El resultado queda en el acumulador, ACC. La bandera Z se pone en 1 cuando el resultado es cero.');
+  I(['wires'],'Todo viaja por buses. El bus interno une los registros, y hacia la memoria salen tres: el de direcciones, el de datos y el de control.');
+  I(['mem'],`El programa cargado es: ${code.length?code.join(', '):'ninguna instrucción (igual la CPU va a leer la celda 0)'}. ${desc} Cada instrucción pasa por dos etapas que se repiten siempre: el ciclo de búsqueda (o captación) y el ciclo de ejecución. Interpretar la instrucción, decodificarla, es el primer paso de la ejecución. Eso es el ciclo de instrucción.`);
+  const introLen=out.length;
+
+  const seen=new Set(),askedOps=new Set();let qD=0,askedPC=false,askedJump=false,askedStore=false,jumpedFrom=null,ended=false;
+  while(!ended&&out.length<420){
+    s.cycle++;s.uc='';
+    const p=s.pc,v=s.mem[p],ins=dis(v),V=s.cycle===1;
+    const base={cycle:s.cycle,label:ins};
+    // Búsqueda
+    let q=null;
+    if(jumpedFrom!==null&&!askedJump){askedJump=true;
+      q=mkQ(out.length,'Recién se ejecutó un salto. ¿De qué dirección se va a buscar la próxima instrucción?',p,[(jumpedFrom+1)&15,0,(p+1)&15,(jumpedFrom+2)&15],`El salto cargó ${p} en el PC, y la búsqueda siempre usa lo que dice el PC. Por eso no sigue con la ${(jumpedFrom+1)&15}.`);}
+    jumpedFrom=null;
+    s.mar=p;
+    add({...base,phase:'fetch',rtl:'MAR ← PC',hl:['PC','MAR'],anims:[{from:'PC',to:'MAR',val:bin(p,4)}],q,
+      text:V?`Etapa 1, ciclo de búsqueda (o captación). La CPU tiene que traer la instrucción que está en la dirección que indica el PC, que vale ${p}. Primero copia esa dirección al MAR, por el bus interno.`:`Búsqueda: la dirección del PC (${p}) pasa al MAR.`});
+    s.mdr=v;s.sel=p;s.sig='LEER';
+    add({...base,phase:'fetch',rtl:'MBR ← M[MAR]',hl:['MAR','mem','MBR','UC'],anims:[{from:'MAR',to:'mem',cell:p,val:bin(p,4),sig:'LEER'},{from:'mem',to:'MBR',cell:p,val:bin(v),sig:'LEER'}],
+      text:V?`El MAR pone la dirección ${p} en el bus de direcciones y la Unidad de Control activa la señal LEER en el bus de control. La memoria contesta con el contenido de la celda ${p}, ⟨${bin(v)}⟩, que viaja por el bus de datos hasta el MBR.`:`Se lee la celda ${p}: ⟨${bin(v)}⟩ llega al MBR.`});
+    const np=(p+1)&15;q=null;
+    if(!askedPC){askedPC=true;q=mkQ(out.length,`El PC vale ${p} y la instrucción ya está en el MBR. ¿Cuánto va a valer el PC ahora?`,np,[p,(p+2)&15,v&15,15],'Después de cada búsqueda el PC suma 1, así queda apuntando a la instrucción que sigue.');}
+    s.pc=np;
+    add({...base,phase:'fetch',rtl:'PC ← PC + 1',hl:['PC'],anims:[{type:'inc'}],q,
+      text:V?`El PC se incrementa en 1 y ahora vale ${np}. Así, cuando termine esta instrucción, ya sabe dónde buscar la siguiente.`:`El PC avanza a ${np}.`});
+    s.ir=v;
+    add({...base,phase:'fetch',rtl:'IR ← MBR',hl:['MBR','IR'],anims:[{from:'MBR',to:'IR',val:bin(v)}],
+      text:V?'La instrucción se copia del MBR al IR, donde queda guardada mientras la CPU la ejecuta. Con esto termina el ciclo de búsqueda.':'La instrucción pasa al IR.'});
+    // Ciclo de ejecución, paso 1 (Stallings): interpretar (decodificar) el código de operación
+    const op=v>>4,a=v&15,valid=op<OPS.length,name=valid?OPS[op]:null;
+    s.uc=`${bin(op,4)} → ${valid?name:'¿?'}`;q=null;
+    if(valid&&qD<2){qD++;const others=OPS.filter(o=>o!==name);const pick=[];let r=out.length*31;while(pick.length<3){r=(r*9301+49297)%233280;const o=others[r%others.length];if(!pick.includes(o))pick.push(o);}
+      q=mkQ(out.length,`En el IR quedó ⟨${bin(v)}⟩. ¿Qué instrucción es? (Podés mirar el repertorio, abajo.)`,fmtIns(name,a),pick.map(o=>fmtIns(o,a)),`Los 4 bits de la izquierda, ⟨${bin(op,4)}⟩, son el código de ${name}${name==='HALT'?'':`; los de la derecha, ⟨${bin(a,4)}⟩, son el ${a}`}.`);}
+    let dt;
+    if(!valid)dt=`Ejecución. La Unidad de Control intenta interpretar la instrucción: mira los 4 bits de la izquierda del IR, ⟨${bin(op,4)}⟩, y no los reconoce: no corresponden a ninguna instrucción.`;
+    else if(V||!seen.has(name))dt=`Etapa 2, ciclo de ejecución. Primero, la Unidad de Control interpreta (decodifica) la instrucción: mira los 4 bits de la izquierda del IR, ⟨${bin(op,4)}⟩, que son el código de operación, y reconoce ${name}.`+(name==='HALT'?' Es la orden de detenerse.':` Los 4 bits de la derecha, ⟨${bin(a,4)}⟩, son el operando: ${name==='JMP'||name==='JZ'?'la dirección a la que saltar':'la dirección del dato'}, ${a}.`);
+    else dt=`Ejecución: la Unidad de Control interpreta ⟨${bin(op,4)}⟩: es ${name}${name==='HALT'?'':`, con operando ${a}`}.`;
+    add({...base,phase:'exec',rtl:'decodificar cód. op.',hl:['IR','UC'],anims:[{from:'IR',to:'UC',val:bin(op,4)}],q,text:dt});
+    // Ciclo de ejecución: se lleva a cabo la operación
+    const first=valid&&!seen.has(name);if(valid)seen.add(name);
+    const E=o=>add({...base,phase:'exec',...o});
+    const loadAddr=()=>{s.mar=a;E({rtl:'MAR ← IR.dir',hl:['IR','MAR'],anims:[{from:'IR',to:'MAR',val:bin(a,4)}],
+      text:first?`Sigue la ejecución de ⟨${ins}⟩: la Unidad de Control copia el operando del IR, la dirección ${a}, al MAR.`:`Ejecución: la dirección ${a} pasa al MAR.`});};
+    const readMem=()=>{const m=s.mem[a];s.mdr=m;s.sel=a;s.sig='LEER';E({rtl:'MBR ← M[MAR]',hl:['MAR','mem','MBR','UC'],anims:[{from:'MAR',to:'mem',cell:a,val:bin(a,4),sig:'LEER'},{from:'mem',to:'MBR',cell:a,val:bin(m),sig:'LEER'}],
+      text:first?`Se lee la celda ${a}: el valor ${m}, ⟨${bin(m)}⟩, viaja por el bus de datos hasta el MBR.`:`Se lee la celda ${a}: llega ${m} al MBR.`});return m;};
+    if(!valid){E({rtl:'detener',hl:['UC'],text:'Como la instrucción no existe, la CPU se detiene. En una computadora real esto dispara una excepción.'});ended=true;}
+    else if(name==='HALT'){E({rtl:'detener',hl:['UC'],text:'HALT: la Unidad de Control corta el ciclo. El programa terminó.'});ended=true;}
+    else if(name==='LOAD'){loadAddr();const m=readMem();s.acc=m;s.z=m===0?1:0;
+      E({rtl:'ACC ← MBR',hl:['MBR','ACC'],anims:[{from:'MBR',to:'ACC',val:bin(m)}],text:first?`El dato pasa del MBR al acumulador. Ahora ACC vale ${m}.`:`ACC ← ${m}.`});}
+    else if(name==='ADD'||name==='SUB'){loadAddr();const m=readMem();const A=s.acc;const r=name==='ADD'?(A+m)&255:(A-m+256)&255;const sym=name==='ADD'?'+':'−';
+      s.alu=`${A} ${sym} ${m}`;
+      E({rtl:`ALU ← ACC ${sym} MBR`,hl:['MBR','ACC','ALU','UC'],anims:[{from:'MBR',to:'ALU',val:bin(m)},{from:'ACC',to:'ALUin',val:bin(A)}],
+        text:first?`La ALU recibe dos números: el ${A} del acumulador y el ${m} que llegó al MBR. La Unidad de Control le ordena ${name==='ADD'?'sumar':'restar'}.`:`La ALU calcula ${A} ${sym} ${m}.`});
+      q=null;if(!askedOps.has(name)){askedOps.add(name);const alt=name==='ADD'?(A-m+256)&255:(A+m)&255;
+        q=mkQ(out.length,`La ALU tiene ${A} y ${m} y la orden es ${name}. ¿Qué valor va a quedar en el acumulador?`,r,[alt,m,A,(r+1)&255],`${A} ${sym} ${m} = ${r}. El resultado de la ALU siempre vuelve al acumulador.`);}
+      const wrapped=name==='ADD'?A+m>255:A<m;s.acc=r;s.z=r===0?1:0;s.alu=`${A} ${sym} ${m} = ${r}`;
+      E({rtl:'ACC ← ALU',hl:['ALU','ACC'],anims:[{from:'ALU',to:'ACC',val:bin(r)}],q,
+        text:`El resultado, ${r}, queda en el acumulador.`+(wrapped?' Ojo: con 8 bits y sin negativos, la cuenta da la vuelta (es módulo 256).':'')+(r===0?' Como dio 0, la bandera Z se pone en 1.':(first?' Como no dio 0, la bandera Z queda en 0.':''))});}
+    else if(name==='STORE'){loadAddr();const A=s.acc;s.mdr=A;
+      E({rtl:'MBR ← ACC',hl:['ACC','MBR'],anims:[{from:'ACC',to:'MBR',val:bin(A)}],text:first?`El valor del acumulador, ${A}, se copia al MBR, listo para viajar a la memoria.`:`El ${A} del acumulador pasa al MBR.`});
+      q=null;if(!askedStore){askedStore=true;q=mkQ(out.length,`STORE ${a}: ¿en qué celda de la memoria se va a escribir el ${A}?`,a,[p,A&15,0,(a+1)&15],`STORE escribe en la dirección que trae como operando, ${a}, que ya está esperando en el MAR.`);}
+      s.mem[a]=A;s.sel=a;s.sig='ESCRIBIR';
+      E({rtl:'M[MAR] ← MBR',hl:['MAR','MBR','mem','UC'],anims:[{from:'MAR',to:'mem',cell:a,val:bin(a,4),sig:'ESCRIBIR'},{from:'MBR',to:'mem',cell:a,val:bin(A),sig:'ESCRIBIR'}],q,
+        text:first?`La Unidad de Control activa ESCRIBIR. La dirección ${a} viaja por el bus de direcciones y el dato por el bus de datos: la celda ${a} ahora vale ${A}.`:`Se escribe ${A} en la celda ${a}.`});}
+    else if(name==='JMP'){s.pc=a;jumpedFrom=p;
+      E({rtl:'PC ← IR.dir',hl:['IR','PC'],anims:[{from:'IR',to:'PC',val:bin(a,4)}],text:first?`Salto: el operando del IR, ${a}, se copia al PC. La próxima búsqueda va a ser en la dirección ${a} y no en la ${np}.`:`Salto: PC ← ${a}.`});}
+    else if(name==='JZ'){
+      if(s.z){s.pc=a;jumpedFrom=p;E({rtl:'si Z=1: PC ← IR.dir',hl:['ACC','UC','IR','PC'],anims:[{from:'IR',to:'PC',val:bin(a,4)}],text:`Salto condicional. La Unidad de Control mira la bandera Z: vale 1, porque el acumulador es 0. Entonces salta y el PC pasa a ${a}.`});}
+      else E({rtl:'si Z=1: PC ← IR.dir',hl:['ACC','UC'],text:`Salto condicional. La bandera Z vale 0 (el acumulador vale ${s.acc}), así que no salta. El PC sigue en ${s.pc}.`});
+    }
+  }
+  const ch=[];for(let i=0;i<16;i++)if(s.mem[i]!==mem0[i])ch.push(`la celda ${i} pasó de ${mem0[i]} a ${s.mem[i]}`);
+  s.cycle++;s.uc='';
+  if(!ended)add({phase:'end',hl:[],rtl:'',cycle:0,text:'Corté la simulación acá: el programa no llega nunca a un HALT. ¿Puede ser un bucle infinito?'});
+  else add({phase:'end',hl:['mem'],rtl:'',cycle:0,text:`Fin. ${ch.length?'Mirá la memoria: '+ch.join(', ')+'.':`El acumulador terminó en ${s.acc}.`} La CPU repitió el ciclo de búsqueda y ejecución ${s.cycle-1} ${s.cycle-1===1?'vez':'veces'}. Ahora probá cambiar el programa en el laboratorio de abajo.`});
+  return {steps:out,introLen,kinds:prog.map(c=>c.kind)};
+}
+
+/* ---------- Memoria en el SVG ---------- */
+const memg=$('memg');const cells=[];
+for(let i=0;i<16;i++){const y=52+28*i;const g=document.createElementNS(NS,'g');g.setAttribute('class','cell');
+  g.innerHTML=`<rect x="674" y="${y}" width="296" height="25" rx="4"/><text class="caddr" x="684" y="${y+17}">${String(i).padStart(2,' ')} ${bin(i,4)}</text><text class="cval" x="764" y="${y+17}"></text><text class="cdis" x="960" y="${y+17}"></text>`;
+  memg.appendChild(g);cells.push(g);}
+
+/* ---------- Rutas de las animaciones ---------- */
+const BY=220;
+const STUB={PC:[[512,180],[512,BY]],IR:[[370,180],[370,BY]],UC:[[200,190],[200,BY]],ALU:[[115,262],[115,BY]],ACC:[[60,427],[44,427],[44,BY]],MAR:[[480,265],[480,BY]],MBR:[[380,372],[350,372],[350,BY]]};
+function route(a){
+  const cy=a.cell!=null?52+28*a.cell+12.5:0;
+  if(a.from==='MAR'&&a.to==='mem')return [[580,290],[666,290],[666,cy],[690,cy]];
+  if(a.from==='mem'&&a.to==='MBR')return [[690,cy],[668,cy],[668,370],[580,370]];
+  if(a.from==='MBR'&&a.to==='mem')return [[580,370],[668,370],[668,cy],[690,cy]];
+  if(a.from==='ALU'&&a.to==='ACC')return [[170,336],[170,404]];
+  if(a.from==='ACC'&&a.to==='ALUin')return [[260,427],[292,427],[292,246],[225,246],[225,266]];
+  return STUB[a.from].concat(STUB[a.to].slice().reverse());
+}
+
+/* ---------- Estado del reproductor ---------- */
+let data,steps,cur=0,playing=false,seekTok=0,speed=1,qOn=true,voiceOn=false,dwellCancel=null,speechP=Promise.resolve(),quizRes=null;
+const answered=new Set();const score={ok:0,tot:0};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const app=$('app');
+const UNITS=['UC','IR','PC','ALU','ACC','MAR','MBR'];
+const PH={intro:'Presentación',fetch:'1 · Ciclo de búsqueda',exec:'2 · Ciclo de ejecución',end:'Fin'};
+
+function flash(el){el.classList.remove('flash');void el.getBoundingClientRect();el.classList.add('flash');}
+function setReg(id,v,d){$('v-'+id).textContent=v;$('d-'+id).textContent=d;}
+function renderState(s,st,prev){
+  app.dataset.phase=st.phase;
+  setReg('PC',bin(s.pc,4),'= '+s.pc);
+  setReg('IR',s.ir==null?'---- ----':bin(s.ir),s.ir==null?'—':dis(s.ir));
+  setReg('MAR',s.mar==null?'----':bin(s.mar,4),s.mar==null?'':'= '+s.mar);
+  setReg('MBR',s.mdr==null?'---- ----':bin(s.mdr),s.mdr==null?'':'= '+s.mdr);
+  setReg('ACC',bin(s.acc),'= '+s.acc);$('z-ACC').textContent='Z='+s.z;
+  $('t-uc').textContent=s.uc||'—';$('t-sig').textContent='señal: '+(s.sig||'—');
+  $('t-alu').textContent=s.alu||'';
+  $('t-memsig').textContent=s.sig?`señal recibida: ${s.sig}`:'';
+  $('w-ctrl').classList.toggle('active',!!s.sig);
+  $('t-clock').textContent=st.phase==='intro'?'reloj: detenido':`ciclo de instrucción n.º ${st.cycle||'—'} · paso ${cur+1}`;
+  ['fetch','exec'].forEach(p=>$('lamp-'+p).classList.toggle('on',st.phase===p));
+  for(const u of UNITS){const el=$('e-'+u);el.classList.toggle('on',st.hl.includes(u));
+    if(prev){const k={PC:'pc',IR:'ir',MAR:'mar',MBR:'mdr',ACC:'acc'}[u];if(k&&prev[k]!==s[k])flash(el);if(u==='ALU'&&s.alu&&prev.alu!==s.alu)flash(el);}}
+  $('wires').classList.toggle('on',st.hl.includes('wires'));
+  for(let i=0;i<16;i++){const g=cells[i],v=s.mem[i];
+    g.children[2].textContent=bin(v);
+    g.children[3].textContent=data.kinds[i]==='dato'?`dato ${v}`:dis(v);
+    g.classList.toggle('code',data.kinds[i]==='ins');
+    g.classList.toggle('sel',s.sel===i);
+    g.classList.toggle('pcat',s.pc===i);
+    if(prev&&prev.mem[i]!==v)flash(g);}
+}
+const rich=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/⟨(.*?)⟩/g,'<code>$1</code>');
+const plain=t=>t.replace(/,?\s*⟨[01 ]+⟩,?/g,'').replace(/⟨(.*?)⟩/g,'$1').replace(/←/g,'recibe').replace(/\s+/g,' ');
+function showCaption(st){
+  $('phaseChip').textContent=PH[st.phase];
+  $('cycleLbl').textContent=st.phase==='intro'?'Antes de empezar':st.phase==='end'?'Programa terminado':`Ciclo ${st.cycle} · ${st.label}`;
+  $('rtl').textContent=st.rtl||'';
+  $('narr').innerHTML=rich(st.text);
+  $('counter').textContent=`paso ${cur+1} / ${steps.length}`;
+  const segs=$('timeline').children;for(let i=0;i<segs.length;i++){segs[i].classList.toggle('past',i<=cur);segs[i].classList.toggle('cur',i===cur);}
+}
+function renderTimeline(){
+  const tl=$('timeline');tl.innerHTML='';
+  steps.forEach((st,i)=>{const d=document.createElement('div');d.className='seg '+st.phase+(st.q?' q':'');d.dataset.i=i;
+    d.title=`${i+1}. ${PH[st.phase]}${st.label?' · '+st.label:''}`;tl.appendChild(d);});
+}
+
+/* ---------- Animación ---------- */
+function animPill(pts,label,dur,tok){
+  return new Promise(res=>{
+    const g=$('pill'),r=g.querySelector('rect'),t=g.querySelector('text');
+    t.textContent=label;const w=label.length*7.6+20;r.setAttribute('width',w);r.setAttribute('x',-w/2);r.setAttribute('y',-11);
+    const L=[];let tot=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(l);tot+=l;}
+    const at=k=>{let d=k*tot;for(let i=0;i<L.length;i++){if(d<=L[i]||i===L.length-1){const f=L[i]?Math.min(1,d/L[i]):1;return [pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f];}d-=L[i];}};
+    g.style.opacity=1;const t0=performance.now();
+    const f=now=>{if(tok!==seekTok){g.style.opacity=0;return res();}
+      let k=Math.min(1,(now-t0)/dur);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const [x,y]=at(e);
+      g.setAttribute('transform',`translate(${x},${y})`);
+      if(k<1)requestAnimationFrame(f);else setTimeout(()=>{g.style.opacity=0;res();},90);};
+    requestAnimationFrame(f);
+  });
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function runAnims(st,tok){
+  const dur=reduce?200:1050/speed;
+  for(const a of st.anims){
+    if(tok!==seekTok)return;
+    if(a.sig){$('w-ctrl').classList.add('active');$('t-sig').textContent='señal: '+a.sig;$('t-memsig').textContent='señal recibida: '+a.sig;}
+    if(a.type==='inc'){const b=$('incb');b.setAttribute('opacity',1);flash($('e-PC'));await wait(dur*.7);b.setAttribute('opacity',0);}
+    else await animPill(route(a),a.val,dur,tok);
+  }
+}
+
+/* ---------- Voz ---------- */
+const synth='speechSynthesis' in window?window.speechSynthesis:null;let voice=null;
+function pickVoice(){if(!synth)return;const vs=synth.getVoices();voice=vs.find(v=>/^es[-_]AR/i.test(v.lang))||vs.find(v=>/^es[-_](419|UY|MX|US|CO|CL)/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null;}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice;}else{$('vWrap').hidden=true;}
+function stopSpeech(){try{synth&&synth.cancel();}catch(e){}}
+function speak(text){
+  if(!voiceOn||!synth)return Promise.resolve();
+  stopSpeech();
+  return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(plain(text));u.lang=voice?voice.lang:'es-AR';if(voice)u.voice=voice;u.rate=Math.min(1.7,.98*speed);
+    u.onend=u.onerror=()=>res();synth.speak(u);setTimeout(res,plain(text).length*95/speed+2500);}catch(e){res();}});
+}
+
+/* ---------- Preguntas ---------- */
+function closeQuiz(v){if(quizRes){const r=quizRes;quizRes=null;$('quiz').hidden=true;r(v);}}
+function askQuestion(q){
+  return new Promise(res=>{
+    quizRes=res;let tried=false;
+    $('qprompt').innerHTML=rich(q.prompt);const box=$('qopts');box.innerHTML='';$('qfb').hidden=true;$('qrow').innerHTML='';
+    const done=(msg)=>{$('qfb').innerHTML=msg;$('qfb').hidden=false;[...box.children].forEach(b=>b.disabled=true);
+      const go=document.createElement('button');go.textContent='Seguir ▶';go.className='go';go.onclick=()=>closeQuiz(true);
+      $('qrow').innerHTML='';$('qrow').appendChild(go);go.focus();};
+    q.opts.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o;
+      b.onclick=()=>{
+        if(!tried){tried=true;score.tot++;if(i===q.ok)score.ok++;updScore();}
+        if(i===q.ok){b.classList.add('good');done('<strong>¡Exacto!</strong> '+rich(q.why));}
+        else{b.classList.add('bad');b.disabled=true;$('qfb').innerHTML='<strong>No es esa.</strong> Probá otra vez.';$('qfb').hidden=false;
+          if(!$('qrow').children.length){const sh=document.createElement('button');sh.textContent='Ver la respuesta';
+            sh.onclick=()=>{box.children[q.ok].classList.add('good');done(rich(q.why));};$('qrow').appendChild(sh);}}
+      };box.appendChild(b);});
+    $('quiz').hidden=false;box.children[0].focus({preventScroll:true});
+  });
+}
+function updScore(){$('score').textContent=score.tot?`respuestas: ${score.ok}/${score.tot} al primer intento`:'';}
+
+/* ---------- Navegación ---------- */
+async function advanceTo(i,animate){
+  if(i<0||i>=steps.length)return false;
+  const tok=++seekTok;closeQuiz(false);stopSpeech();
+  const st=steps[i];
+  if(animate&&qOn&&st.q&&!answered.has(i)){
+    await askQuestion(st.q);if(tok!==seekTok)return false;answered.add(i);
+  }
+  const prevS=i>0?steps[i-1].s:null;
+  cur=i;showCaption(st);
+  if(animate&&prevS){renderState(prevS,st,null);speechP=speak(st.text);await runAnims(st,tok);if(tok!==seekTok)return false;}
+  else speechP=Promise.resolve();
+  renderState(st.s,st,animate?prevS:null);
+  return true;
+}
+function dwell(st,animMs){
+  return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;dwellCancel=null;res();}};dwellCancel=fin;
+    if(voiceOn&&synth)speechP.then(()=>setTimeout(fin,300));
+    else setTimeout(fin,Math.max(800,Math.max(1500,plain(st.text).length*40)/speed-animMs));});
+}
+function updPlay(){$('play').textContent=playing?'❚❚ Pausa':(cur>=steps.length-1?'⟲ Ver de nuevo':'▶ Reproducir');}
+async function play(){
+  if(playing)return;playing=true;updPlay();
+  if(cur>=steps.length-1){await advanceTo(0,false);}
+  while(playing&&cur<steps.length-1){
+    const t0=performance.now();
+    const ok=await advanceTo(cur+1,true);if(!ok||!playing)break;
+    await dwell(steps[cur],performance.now()-t0);
+  }
+  playing=false;updPlay();
+}
+function pause(){playing=false;dwellCancel&&dwellCancel();stopSpeech();updPlay();}
+$('play').onclick=()=>playing?pause():play();
+$('next').onclick=()=>{pause();advanceTo(cur+1,true).then(updPlay);};
+$('prev').onclick=()=>{pause();advanceTo(cur-1,false).then(updPlay);};
+$('restart').onclick=()=>{pause();advanceTo(0,false).then(updPlay);};
+$('timeline').onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i==null)return;pause();advanceTo(+i,false).then(updPlay);};
+$('speed').onchange=e=>speed=+e.target.value;
+$('qOn').onchange=e=>{qOn=e.target.checked;};
+$('vOn').onchange=e=>{voiceOn=e.target.checked;if(!voiceOn)stopSpeech();else if(!playing)speechP=speak(steps[cur].text);};
+document.addEventListener('keydown',e=>{
+  const tg=e.target.tagName;if(['INPUT','SELECT','TEXTAREA'].includes(tg))return;
+  if(e.key===' '&&tg!=='BUTTON'){e.preventDefault();playing?pause():play();}
+  else if(e.key==='ArrowRight'&&$('quiz').hidden){e.preventDefault();$('next').click();}
+  else if(e.key==='ArrowLeft'){e.preventDefault();$('prev').click();}
+});
+
+/* ---------- Laboratorio ---------- */
+let prog=presetProg('suma'),progDesc=PRESETS.suma.desc;
+function rowBits(i){const c=prog[i];return bin(cellVal(c));}
+function renderEditor(){
+  const tb=$('edBody');tb.innerHTML='';
+  prog.forEach((c,i)=>{const tr=document.createElement('tr');
+    const sel=`<select id="ed-op-${i}" aria-label="Contenido de la celda ${i}"><option value="dato">dato</option>${OPS.map(o=>`<option value="${o}">${o}</option>`).join('')}</select>`;
+    tr.innerHTML=`<td class="m dim">${i}</td><td>${sel}</td><td><input id="ed-arg-${i}" type="number" min="0" aria-label="Operando de la celda ${i}"></td><td class="m" id="ed-bits-${i}"></td>`;
+    tb.appendChild(tr);
+    const s=$('ed-op-'+i),n=$('ed-arg-'+i);
+    const sync=()=>{const c=prog[i];s.value=c.kind==='dato'?'dato':c.op;n.max=c.kind==='dato'?255:15;n.value=c.kind==='dato'?c.val:c.arg;n.disabled=c.kind==='ins'&&c.op==='HALT';$('ed-bits-'+i).textContent=rowBits(i);};
+    s.onchange=()=>{const old=prog[i];const keep=old.kind==='dato'?old.val:old.arg;prog[i]=s.value==='dato'?{kind:'dato',val:keep&255}:{kind:'ins',op:s.value,arg:keep&15};sync();markDirty();};
+    n.oninput=()=>{let v=Math.max(0,Math.min(+n.max,Math.floor(+n.value||0)));if(prog[i].kind==='dato')prog[i].val=v;else prog[i].arg=v;$('ed-bits-'+i).textContent=rowBits(i);markDirty();};
+    n.onchange=sync;sync();});
+}
+function markDirty(){$('dirty').hidden=false;progDesc='Es un programa armado en el laboratorio.';}
+function load(jump){
+  data=build(prog,progDesc);steps=data.steps;answered.clear();renderTimeline();$('dirty').hidden=true;
+  return advanceTo(jump?data.introLen-1:0,false);
+}
+$('preset').onchange=e=>{pause();prog=presetProg(e.target.value);progDesc=PRESETS[e.target.value].desc;renderEditor();load(true).then(updPlay);};
+$('runProg').onclick=async()=>{pause();await load(true);document.querySelector('.player').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});play();};
+
+$('isaBody').innerHTML=OPS.map((o,i)=>`<tr><td class="m">${bin(i,4)}</td><td class="m">${o==='HALT'?'HALT':o+' dir'}</td><td>${ISA[o]}</td></tr>`).join('');
+renderEditor();load(false).then(updPlay);
+})();
+</script>
+</body>
+</html>
