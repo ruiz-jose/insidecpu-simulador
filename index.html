@@ -214,10 +214,10 @@ body{margin:0}
   <text class="lbl" x="676" y="44">MEMORIA PRINCIPAL</text>
 
   <g class="wires" id="wires">
-    <line x1="44" y1="220" x2="584" y2="220"/>
+    <line x1="44" y1="220" x2="608" y2="220"/>
     <polyline points="200,190 200,220"/>
-    <polyline points="400,164 400,220"/>
-    <polyline points="576,164 576,220"/>
+    <polyline points="430,184 430,220"/>
+    <polyline points="580,89 608,89 608,220"/>
     <polyline points="115,262 115,220"/>
     <polyline points="60,425 44,425 44,220"/>
     <polyline points="480,265 480,220"/>
@@ -244,16 +244,16 @@ body{margin:0}
   </g>
 
   <g class="unit" id="e-IR">
-    <rect class="box" x="300" y="110" width="200" height="54" rx="8"/>
-    <text class="rlbl" x="310" y="127">IR <tspan class="n">registro de instrucción</tspan></text>
-    <text class="rval" id="v-IR" x="310" y="152">---- ----</text>
-    <text class="rsub" id="d-IR" x="490" y="152" text-anchor="end">—</text>
+    <rect class="box" x="380" y="130" width="200" height="54" rx="8"/>
+    <text class="rlbl" x="390" y="147">IR <tspan class="n">registro de instrucción</tspan></text>
+    <text class="rval" id="v-IR" x="390" y="172">---- ----</text>
+    <text class="rsub" id="d-IR" x="570" y="172" text-anchor="end">—</text>
   </g>
   <g class="unit" id="e-PC">
-    <rect class="box" x="516" y="110" width="120" height="54" rx="8"/>
-    <text class="rlbl" x="526" y="127">PC <tspan class="n">contador prog.</tspan></text>
-    <text class="rval" id="v-PC" x="526" y="152">0000</text>
-    <text class="rsub" id="d-PC" x="626" y="152" text-anchor="end">= 0</text>
+    <rect class="box" x="380" y="62" width="200" height="54" rx="8"/>
+    <text class="rlbl" x="390" y="79">PC <tspan class="n">contador de programa</tspan></text>
+    <text class="rval" id="v-PC" x="390" y="104">0000</text>
+    <text class="rsub" id="d-PC" x="570" y="104" text-anchor="end">= 0</text>
   </g>
 
   <g class="unit" id="e-ALU">
@@ -285,7 +285,7 @@ body{margin:0}
   <g id="memg"></g>
   <text class="sigt" id="t-memsig" x="676" y="526"></text>
 
-  <text id="incb" x="604" y="102" opacity="0">+1</text>
+  <text id="incb" x="588" y="78" opacity="0">+1</text>
   <g id="pill" opacity="0"><rect height="22" rx="11"/><text></text></g>
 </svg>
       </div>
@@ -483,7 +483,7 @@ for(let i=0;i<16;i++){const y=52+28*i;const g=document.createElementNS(NS,'g');g
 
 /* ---------- Rutas de las animaciones ---------- */
 const BY=220;
-const STUB={PC:[[576,164],[576,BY]],IR:[[400,164],[400,BY]],UC:[[200,190],[200,BY]],ALU:[[115,262],[115,BY]],ACC:[[60,427],[44,427],[44,BY]],MAR:[[480,265],[480,BY]],MBR:[[380,372],[350,372],[350,BY]]};
+const STUB={PC:[[580,89],[608,89],[608,BY]],IR:[[430,184],[430,BY]],UC:[[200,190],[200,BY]],ALU:[[115,262],[115,BY]],ACC:[[60,427],[44,427],[44,BY]],MAR:[[480,265],[480,BY]],MBR:[[380,372],[350,372],[350,BY]]};
 function route(a){
   const cy=a.cell!=null?52+28*a.cell+12.5:0;
   if(a.from==='MAR'&&a.to==='mem')return [[580,290],[666,290],[666,cy],[690,cy]];
