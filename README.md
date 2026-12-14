@@ -6,4 +6,20 @@ El ciclo de instrucción se presenta como en Stallings (*Organización y arquite
 
 Abrilo en: https://ruiz-jose.github.io/insidecpu-simulador/
 
+## Cómo se usa
+
+- **Controles arriba.** La barra de arriba queda fija aunque bajes por la página. Tiene ⟲ (volver al principio), ◀ Paso, ▶ Reproducir, Paso ▶, la velocidad, las preguntas y la voz.
+- **Línea de tiempo.** Está debajo de los controles y tiene un color por etapa: presentación, ciclo de búsqueda y ciclo de ejecución. Los puntos marcan las preguntas. Tocá un paso para saltar a él.
+- **Esquema y narración.** El esquema de la CPU y la memoria va con la narración al costado (en el celular, abajo). Las pestañas **1 · Búsqueda** y **2 · Ejecución** se encienden según la etapa en curso, junto con la microoperación del paso, por ejemplo `MAR ← PC`.
+- **Atajos de teclado.** Barra espaciadora para reproducir o pausar, y flechas ← → para avanzar o retroceder un paso.
+- **Laboratorio.** Más abajo podés elegir un ejemplo (sumar, restar, cuenta regresiva) o escribir tu propio programa celda por celda, y ejecutarlo.
+- **Repertorio de instrucciones.** También más abajo están las instrucciones: HALT, LOAD, STORE, ADD, SUB, JMP y JZ.
+
+## Registros
+
+ACC, PC, IR, MAR y MBR se dibujan del mismo tamaño. PC, IR, MAR y MBR están en una misma columna.
+
+- **ACC, IR y MBR** guardan palabras de 8 bits.
+- **PC y MAR** guardan direcciones, de 4 bits, porque la memoria tiene 16 celdas.
+
 Es un solo archivo, `index.html`, sin dependencias aparte de las fuentes de Google Fonts.
