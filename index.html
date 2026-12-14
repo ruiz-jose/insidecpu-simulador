@@ -33,17 +33,21 @@
   --copper:#E08A55; --glow:#3B2717; --selfill:#1A2744; --ok:#3CCBA2; --bad:#F07A63;
   color-scheme:dark;}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
-.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px;display:grid;gap:22px}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 48px;display:grid;gap:16px}
 [data-phase="fetch"]{--ph:var(--fetch)} [data-phase="decode"]{--ph:var(--decode)} [data-phase="exec"]{--ph:var(--exec)} [data-phase="end"]{--ph:var(--end)} [data-phase="intro"]{--ph:var(--intro)}
 
 header .eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-header h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,4.4vw,44px);line-height:1.05;margin:6px 0 8px;text-wrap:balance}
+header h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,3.6vw,38px);line-height:1.05;margin:4px 0 6px;text-wrap:balance}
 header p{margin:0;max-width:68ch;color:var(--muted)}
 
-.player{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.stage{position:relative;background:var(--stage);border-bottom:1px solid var(--line)}
+.player{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:clip;box-shadow:0 6px 24px rgba(23,32,51,.06)}
+.toolbar{background:var(--panel);border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
+@media (min-height:560px){.toolbar{position:sticky;top:0;z-index:6}}
+.pbody{display:grid}
+@media (min-width:980px){.pbody{grid-template-columns:minmax(0,1fr) 330px}.pbody .stage{border-bottom:0;border-right:1px solid var(--line)}.pbody .caption{align-content:start;padding:18px 18px 16px}}
+.stage{position:relative;background:var(--stage);border-bottom:1px solid var(--line);min-width:0}
 .stage-scroll{overflow-x:auto}
-#cpu{display:block;width:100%;min-width:660px;height:auto}
+#cpu{display:block;width:100%;min-width:660px;height:auto;max-height:calc(100dvh - 130px);margin:0 auto}
 
 /* SVG */
 .chip{fill:var(--chip);stroke:var(--line);stroke-width:1.5}
@@ -95,32 +99,42 @@ header p{margin:0;max-width:68ch;color:var(--muted)}
 .quiz .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 
 code,.mono{font-family:var(--f-mono);font-size:.92em}
-.caption{padding:14px 18px 6px;display:grid;gap:6px;min-height:104px}
+.caption{padding:14px 18px 16px;display:grid;gap:10px;min-height:104px;min-width:0}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stages span{font-family:var(--f-mono);font-size:12.5px;font-weight:600;text-align:center;padding:6px 4px;border-radius:8px;border:1.5px solid var(--line);color:var(--muted);transition:background .25s,color .25s,border-color .25s}
+.stages span.on{background:var(--ph);border-color:var(--ph);color:var(--panel)}
+.chipph[hidden]{display:none}
 .capmeta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:var(--muted)}
 .chipph{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:var(--ph);color:var(--panel)}
 #rtl{font-family:var(--f-mono);font-size:13px;color:var(--ink);background:var(--stage);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
 #rtl:empty{display:none}
-#narr{margin:0;font-size:16.5px;line-height:1.55;max-width:80ch}
+#narr{margin:0;font-size:16.5px;line-height:1.55;max-width:80ch;text-wrap:pretty}
 #narr code,.quiz code{background:var(--stage);border:1px solid var(--line);border-radius:4px;padding:0 4px}
 
-.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:8px 18px 12px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 16px 8px}
 .btns{display:flex;gap:6px}
 .controls button,.lab button{font-family:var(--f-body);font-size:14px;font-weight:500;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;cursor:pointer}
 .controls button:hover,.lab button:hover{border-color:var(--ink)}
-#play{background:var(--ink);color:var(--panel);border-color:var(--ink);min-width:118px}
+.controls .btns button{min-height:40px;white-space:nowrap}
+@media (max-width:520px){#play{min-width:0}.controls .btns button{padding:7px 10px}}
+#play{background:var(--copper);color:#fff;border-color:var(--copper);min-width:140px;font-weight:600;font-size:15px}
+#play:hover{border-color:var(--ink);filter:brightness(1.06)}
+.keys{font-size:12px;color:var(--muted)}
+.keys kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--stage);color:var(--ink)}
+@media (max-width:700px){.keys{display:none}}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
 .controls label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);cursor:pointer}
 .controls select{font:inherit;font-size:14px;padding:5px 6px;border-radius:7px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
 .stat{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .spacer{flex:1}
-.timeline-wrap{padding:0 18px 16px;display:grid;gap:6px}
-#timeline{display:flex;gap:1px;height:16px;cursor:pointer}
+.timeline-wrap{padding:2px 16px 10px;display:grid;gap:5px}
+#timeline{display:flex;gap:1px;height:14px;cursor:pointer}
 #timeline .seg{flex:1;min-width:2px;background:var(--line);opacity:.45;position:relative;border-radius:2px}
 #timeline .seg.past{opacity:1}
 #timeline .seg.cur{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
 #timeline .seg.q::after{content:"";position:absolute;left:50%;top:-6px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--copper)}
 .seg.fetch{background:var(--fetch)!important}.seg.decode{background:var(--decode)!important}.seg.exec{background:var(--exec)!important}.seg.end{background:var(--end)!important}.seg.intro{background:var(--intro)!important}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 
 .lower{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
@@ -157,10 +171,40 @@ body{margin:0}
   <header>
     <div class="eyebrow">InsideCPU · Capítulo 1</div>
     <h1>El ciclo de instrucción</h1>
-    <p>Una CPU no hace otra cosa que repetir dos etapas: el ciclo de búsqueda, que trae una instrucción desde la memoria, y el ciclo de ejecución, que la interpreta y la lleva a cabo. Reproducí el recorrido, frená cuando quieras y respondé las preguntas que aparecen en el camino.</p>
+    <p>Una CPU no hace otra cosa que repetir dos etapas: el <strong>ciclo de búsqueda</strong>, que trae una instrucción desde la memoria, y el <strong>ciclo de ejecución</strong>, que la interpreta y la lleva a cabo. Tocá <strong>▶ Reproducir</strong>, avanzá paso a paso y respondé las preguntas del camino.</p>
   </header>
 
   <section class="player" aria-label="Reproductor">
+    <div class="toolbar">
+      <div class="controls">
+        <div class="btns">
+          <button id="restart" title="Volver al principio">⟲</button>
+          <button id="prev" title="Paso anterior (←)">◀ Paso</button>
+          <button id="play" title="Reproducir o pausar (barra espaciadora)">▶ Reproducir</button>
+          <button id="next" title="Paso siguiente (→)">Paso ▶</button>
+        </div>
+        <label for="speed">Velocidad
+          <select id="speed"><option value="0.6">0,6×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2.2">2×</option></select>
+        </label>
+        <label for="qOn"><input type="checkbox" id="qOn" checked> Preguntas</label>
+        <label for="vOn" id="vWrap"><input type="checkbox" id="vOn"> Voz</label>
+        <span class="keys"><kbd>Espacio</kbd> reproducir/pausa · <kbd>←</kbd> <kbd>→</kbd> pasos</span>
+        <span class="spacer"></span>
+        <span class="stat" id="score"></span>
+        <span class="stat" id="counter"></span>
+      </div>
+      <div class="timeline-wrap">
+        <div id="timeline" aria-label="Línea de tiempo: tocá un paso para saltar"></div>
+        <div class="legend">
+          <span><i style="background:var(--intro)"></i>presentación</span>
+          <span><i style="background:var(--fetch)"></i>ciclo de búsqueda</span>
+          <span><i style="background:var(--exec)"></i>ciclo de ejecución</span>
+          <span><i style="background:var(--copper);border-radius:50%"></i>pregunta</span>
+          <span>· tocá la barra para saltar a un paso</span>
+        </div>
+      </div>
+    </div>
+    <div class="pbody">
     <div class="stage">
       <div class="stage-scroll">
 <svg id="cpu" viewBox="0 0 1000 556" role="img" aria-label="Esquema de la CPU conectada a la memoria">
@@ -172,8 +216,8 @@ body{margin:0}
   <g class="wires" id="wires">
     <line x1="44" y1="220" x2="584" y2="220"/>
     <polyline points="200,190 200,220"/>
-    <polyline points="370,180 370,220"/>
-    <polyline points="512,180 512,220"/>
+    <polyline points="400,164 400,220"/>
+    <polyline points="576,164 576,220"/>
     <polyline points="115,262 115,220"/>
     <polyline points="60,425 44,425 44,220"/>
     <polyline points="480,265 480,220"/>
@@ -200,16 +244,16 @@ body{margin:0}
   </g>
 
   <g class="unit" id="e-IR">
-    <rect class="box" x="300" y="110" width="140" height="70" rx="8"/>
-    <text class="rlbl" x="310" y="127">IR <tspan class="n">instrucción actual</tspan></text>
-    <text class="rval" id="v-IR" x="370" y="153" text-anchor="middle">---- ----</text>
-    <text class="rsub" id="d-IR" x="370" y="171" text-anchor="middle">—</text>
+    <rect class="box" x="300" y="110" width="200" height="54" rx="8"/>
+    <text class="rlbl" x="310" y="127">IR <tspan class="n">registro de instrucción</tspan></text>
+    <text class="rval" id="v-IR" x="310" y="152">---- ----</text>
+    <text class="rsub" id="d-IR" x="490" y="152" text-anchor="end">—</text>
   </g>
   <g class="unit" id="e-PC">
-    <rect class="box" x="452" y="110" width="128" height="70" rx="8"/>
-    <text class="rlbl" x="461" y="127">PC <tspan class="n">contador de prog.</tspan></text>
-    <text class="rval" id="v-PC" x="516" y="153" text-anchor="middle">0000</text>
-    <text class="rsub" id="d-PC" x="516" y="171" text-anchor="middle">= 0</text>
+    <rect class="box" x="516" y="110" width="120" height="54" rx="8"/>
+    <text class="rlbl" x="526" y="127">PC <tspan class="n">contador prog.</tspan></text>
+    <text class="rval" id="v-PC" x="526" y="152">0000</text>
+    <text class="rsub" id="d-PC" x="626" y="152" text-anchor="end">= 0</text>
   </g>
 
   <g class="unit" id="e-ALU">
@@ -241,7 +285,7 @@ body{margin:0}
   <g id="memg"></g>
   <text class="sigt" id="t-memsig" x="676" y="526"></text>
 
-  <text id="incb" x="590" y="128" opacity="0">+1</text>
+  <text id="incb" x="604" y="102" opacity="0">+1</text>
   <g id="pill" opacity="0"><rect height="22" rx="11"/><text></text></g>
 </svg>
       </div>
@@ -257,34 +301,10 @@ body{margin:0}
     </div>
 
     <div class="caption" aria-live="polite">
+      <div class="stages" aria-hidden="true"><span id="sg-fetch">1 · Búsqueda</span><span id="sg-exec">2 · Ejecución</span></div>
       <div class="capmeta"><span class="chipph" id="phaseChip">Presentación</span><span id="cycleLbl"></span><code id="rtl"></code></div>
       <p id="narr"></p>
     </div>
-
-    <div class="controls">
-      <div class="btns">
-        <button id="restart" title="Volver al principio">⟲</button>
-        <button id="prev" title="Paso anterior (←)">◀ Paso</button>
-        <button id="play" title="Reproducir o pausar (barra espaciadora)">▶ Reproducir</button>
-        <button id="next" title="Paso siguiente (→)">Paso ▶</button>
-      </div>
-      <label for="speed">Velocidad
-        <select id="speed"><option value="0.6">0,6×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2.2">2×</option></select>
-      </label>
-      <label for="qOn"><input type="checkbox" id="qOn" checked> Preguntas</label>
-      <label for="vOn" id="vWrap"><input type="checkbox" id="vOn"> Voz</label>
-      <span class="spacer"></span>
-      <span class="stat" id="score"></span>
-      <span class="stat" id="counter"></span>
-    </div>
-    <div class="timeline-wrap">
-      <div id="timeline" aria-label="Línea de tiempo: tocá un paso para saltar"></div>
-      <div class="legend">
-        <span><i style="background:var(--intro)"></i>presentación</span>
-        <span><i style="background:var(--fetch)"></i>ciclo de búsqueda</span>
-        <span><i style="background:var(--exec)"></i>ciclo de ejecución</span>
-        <span><i style="background:var(--copper);border-radius:50%"></i>pregunta</span>
-      </div>
     </div>
   </section>
 
@@ -463,7 +483,7 @@ for(let i=0;i<16;i++){const y=52+28*i;const g=document.createElementNS(NS,'g');g
 
 /* ---------- Rutas de las animaciones ---------- */
 const BY=220;
-const STUB={PC:[[512,180],[512,BY]],IR:[[370,180],[370,BY]],UC:[[200,190],[200,BY]],ALU:[[115,262],[115,BY]],ACC:[[60,427],[44,427],[44,BY]],MAR:[[480,265],[480,BY]],MBR:[[380,372],[350,372],[350,BY]]};
+const STUB={PC:[[576,164],[576,BY]],IR:[[400,164],[400,BY]],UC:[[200,190],[200,BY]],ALU:[[115,262],[115,BY]],ACC:[[60,427],[44,427],[44,BY]],MAR:[[480,265],[480,BY]],MBR:[[380,372],[350,372],[350,BY]]};
 function route(a){
   const cy=a.cell!=null?52+28*a.cell+12.5:0;
   if(a.from==='MAR'&&a.to==='mem')return [[580,290],[666,290],[666,cy],[690,cy]];
@@ -512,6 +532,8 @@ const rich=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).re
 const plain=t=>t.replace(/,?\s*⟨[01 ]+⟩,?/g,'').replace(/⟨(.*?)⟩/g,'$1').replace(/←/g,'recibe').replace(/\s+/g,' ');
 function showCaption(st){
   $('phaseChip').textContent=PH[st.phase];
+  const inCycle=st.phase==='fetch'||st.phase==='exec';$('phaseChip').hidden=inCycle;
+  $('sg-fetch').classList.toggle('on',st.phase==='fetch');$('sg-exec').classList.toggle('on',st.phase==='exec');
   $('cycleLbl').textContent=st.phase==='intro'?'Antes de empezar':st.phase==='end'?'Programa terminado':`Ciclo ${st.cycle} · ${st.label}`;
   $('rtl').textContent=st.rtl||'';
   $('narr').innerHTML=rich(st.text);
