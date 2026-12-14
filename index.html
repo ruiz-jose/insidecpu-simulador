@@ -214,23 +214,23 @@ body{margin:0}
   <text class="lbl" x="676" y="44">MEMORIA PRINCIPAL</text>
 
   <g class="wires" id="wires">
-    <line x1="44" y1="220" x2="608" y2="220"/>
+    <line x1="44" y1="220" x2="584" y2="220"/>
     <polyline points="200,190 200,220"/>
-    <polyline points="430,184 430,220"/>
-    <polyline points="580,89 608,89 608,220"/>
+    <polyline points="520,184 520,220"/>
+    <polyline points="380,89 330,89 330,220"/>
     <polyline points="115,262 115,220"/>
     <polyline points="60,425 44,425 44,220"/>
     <polyline points="480,265 480,220"/>
-    <polyline points="380,370 350,370 350,220"/>
+    <polyline points="380,372 360,372 360,220"/>
     <polyline points="170,340 170,400"/>
     <polyline points="260,425 292,425 292,246 225,246 225,262"/>
     <line id="w-addr" x1="580" y1="290" x2="660" y2="290"/>
-    <line id="w-data" x1="580" y1="370" x2="660" y2="370"/>
+    <line id="w-data" x1="580" y1="157" x2="660" y2="157"/>
     <polyline id="w-ctrl" points="40,150 28,150 28,522 660,522"/>
   </g>
   <text class="wlbl" x="576" y="238" text-anchor="end">bus interno</text>
   <text class="wlbl" x="620" y="282" text-anchor="middle">direcciones</text>
-  <text class="wlbl" x="620" y="362" text-anchor="middle">datos</text>
+  <text class="wlbl" x="620" y="149" text-anchor="middle">datos</text>
   <text class="wlbl" x="340" y="514" text-anchor="middle">bus de control</text>
 
   <g class="unit" id="e-UC">
@@ -244,16 +244,16 @@ body{margin:0}
   </g>
 
   <g class="unit" id="e-IR">
-    <rect class="box" x="380" y="130" width="200" height="54" rx="8"/>
-    <text class="rlbl" x="390" y="147">IR <tspan class="n">registro de instrucción</tspan></text>
-    <text class="rval" id="v-IR" x="390" y="172">---- ----</text>
-    <text class="rsub" id="d-IR" x="570" y="172" text-anchor="end">—</text>
+    <rect class="box" x="380" y="62" width="200" height="54" rx="8"/>
+    <text class="rlbl" x="390" y="79">IR <tspan class="n">registro de instrucción</tspan></text>
+    <text class="rval" id="v-IR" x="390" y="104">---- ----</text>
+    <text class="rsub" id="d-IR" x="570" y="104" text-anchor="end">—</text>
   </g>
   <g class="unit" id="e-PC">
-    <rect class="box" x="380" y="62" width="200" height="54" rx="8"/>
-    <text class="rlbl" x="390" y="79">PC <tspan class="n">contador de programa</tspan></text>
-    <text class="rval" id="v-PC" x="390" y="104">0000</text>
-    <text class="rsub" id="d-PC" x="570" y="104" text-anchor="end">= 0</text>
+    <rect class="box" x="380" y="345" width="200" height="54" rx="8"/>
+    <text class="rlbl" x="390" y="362">PC <tspan class="n">contador de programa</tspan></text>
+    <text class="rval" id="v-PC" x="390" y="387">0000</text>
+    <text class="rsub" id="d-PC" x="570" y="387" text-anchor="end">= 0</text>
   </g>
 
   <g class="unit" id="e-ALU">
@@ -275,17 +275,17 @@ body{margin:0}
     <text class="rsub" id="d-MAR" x="570" y="307" text-anchor="end"></text>
   </g>
   <g class="unit" id="e-MBR">
-    <rect class="box" x="380" y="345" width="200" height="54" rx="8"/>
-    <text class="rlbl" x="390" y="362">MBR <tspan class="n">intermedio de memoria</tspan></text>
-    <text class="rval" id="v-MBR" x="390" y="387">---- ----</text>
-    <text class="rsub" id="d-MBR" x="570" y="387" text-anchor="end"></text>
+    <rect class="box" x="380" y="130" width="200" height="54" rx="8"/>
+    <text class="rlbl" x="390" y="147">MBR <tspan class="n">intermedio de memoria</tspan></text>
+    <text class="rval" id="v-MBR" x="390" y="172">---- ----</text>
+    <text class="rsub" id="d-MBR" x="570" y="172" text-anchor="end"></text>
   </g>
   <text class="rsub" id="t-clock" x="60" y="492">reloj: —</text>
 
   <g id="memg"></g>
   <text class="sigt" id="t-memsig" x="676" y="526"></text>
 
-  <text id="incb" x="588" y="78" opacity="0">+1</text>
+  <text id="incb" x="588" y="378" opacity="0">+1</text>
   <g id="pill" opacity="0"><rect height="22" rx="11"/><text></text></g>
 </svg>
       </div>
@@ -483,12 +483,12 @@ for(let i=0;i<16;i++){const y=52+28*i;const g=document.createElementNS(NS,'g');g
 
 /* ---------- Rutas de las animaciones ---------- */
 const BY=220;
-const STUB={PC:[[580,89],[608,89],[608,BY]],IR:[[430,184],[430,BY]],UC:[[200,190],[200,BY]],ALU:[[115,262],[115,BY]],ACC:[[60,427],[44,427],[44,BY]],MAR:[[480,265],[480,BY]],MBR:[[380,372],[350,372],[350,BY]]};
+const STUB={PC:[[380,372],[360,372],[360,BY]],IR:[[380,89],[330,89],[330,BY]],UC:[[200,190],[200,BY]],ALU:[[115,262],[115,BY]],ACC:[[60,427],[44,427],[44,BY]],MAR:[[480,265],[480,BY]],MBR:[[520,184],[520,BY]]};
 function route(a){
   const cy=a.cell!=null?52+28*a.cell+12.5:0;
   if(a.from==='MAR'&&a.to==='mem')return [[580,290],[666,290],[666,cy],[690,cy]];
-  if(a.from==='mem'&&a.to==='MBR')return [[690,cy],[668,cy],[668,370],[580,370]];
-  if(a.from==='MBR'&&a.to==='mem')return [[580,370],[668,370],[668,cy],[690,cy]];
+  if(a.from==='mem'&&a.to==='MBR')return [[690,cy],[668,cy],[668,157],[580,157]];
+  if(a.from==='MBR'&&a.to==='mem')return [[580,157],[668,157],[668,cy],[690,cy]];
   if(a.from==='ALU'&&a.to==='ACC')return [[170,336],[170,404]];
   if(a.from==='ACC'&&a.to==='ALUin')return [[260,427],[292,427],[292,246],[225,246],[225,266]];
   return STUB[a.from].concat(STUB[a.to].slice().reverse());

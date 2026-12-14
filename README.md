@@ -17,7 +17,7 @@ Abrilo en: https://ruiz-jose.github.io/insidecpu-simulador/
 
 ## Registros
 
-ACC, PC, IR, MAR y MBR se dibujan del mismo tamaño. PC, IR, MAR y MBR están en una misma columna.
+ACC, PC, IR, MAR y MBR se dibujan del mismo tamaño. El IR y el MBR están arriba del bus interno, y el MAR y el PC, debajo.
 
 - **ACC, IR y MBR** guardan palabras de 8 bits.
 - **PC y MAR** guardan direcciones, de 4 bits, porque la memoria tiene 16 celdas.
