@@ -220,16 +220,16 @@ body{margin:0}
     <polyline points="336,174 336,220"/>
     <polyline points="115,262 115,220"/>
     <polyline points="60,425 44,425 44,220"/>
-    <polyline points="520,265 520,220"/>
+    <polyline points="508,265 508,220"/>
     <polyline points="370,265 370,220"/>
     <polyline points="170,340 170,400"/>
     <polyline points="220,425 292,425 292,246 225,246 225,262"/>
-    <line id="w-addr" x1="580" y1="290" x2="660" y2="290"/>
+    <line id="w-addr" x1="568" y1="290" x2="660" y2="290"/>
     <line id="w-data" x1="588" y1="147" x2="660" y2="147"/>
     <polyline id="w-ctrl" points="40,150 28,150 28,522 660,522"/>
   </g>
-  <text class="wlbl" x="576" y="238" text-anchor="end">bus interno</text>
-  <text class="wlbl" x="620" y="282" text-anchor="middle">direcciones</text>
+  <text class="wlbl" x="440" y="238" text-anchor="middle">bus interno</text>
+  <text class="wlbl" x="605" y="282" text-anchor="middle">direcciones</text>
   <text class="wlbl" x="624" y="139" text-anchor="middle">datos</text>
   <text class="wlbl" x="340" y="514" text-anchor="middle">bus de control</text>
 
@@ -269,10 +269,10 @@ body{margin:0}
     <text class="rsub" id="z-ACC" x="210" y="417" text-anchor="end">Z=1</text>
   </g>
   <g class="unit" id="e-MAR">
-    <rect class="box" x="460" y="265" width="120" height="54" rx="8"/>
-    <text class="rlbl" x="470" y="282">MAR <tspan class="n">dir. memoria</tspan></text>
-    <text class="rval" id="v-MAR" x="470" y="307">----</text>
-    <text class="rsub" id="d-MAR" x="570" y="307" text-anchor="end"></text>
+    <rect class="box" x="448" y="265" width="120" height="54" rx="8"/>
+    <text class="rlbl" x="458" y="282">MAR <tspan class="n">dir. memoria</tspan></text>
+    <text class="rval" id="v-MAR" x="458" y="307">----</text>
+    <text class="rsub" id="d-MAR" x="558" y="307" text-anchor="end"></text>
   </g>
   <g class="unit" id="e-MBR">
     <rect class="box" x="428" y="120" width="160" height="54" rx="8"/>
@@ -285,7 +285,7 @@ body{margin:0}
   <g id="memg"></g>
   <text class="sigt" id="t-memsig" x="676" y="526"></text>
 
-  <text id="incb" x="434" y="284" opacity="0">+1</text>
+  <text id="incb" x="410" y="258" opacity="0">+1</text>
   <g id="pill" opacity="0"><rect height="22" rx="11"/><text></text></g>
 </svg>
       </div>
@@ -483,10 +483,10 @@ for(let i=0;i<16;i++){const y=52+28*i;const g=document.createElementNS(NS,'g');g
 
 /* ---------- Rutas de las animaciones ---------- */
 const BY=220;
-const STUB={PC:[[370,265],[370,BY]],IR:[[336,174],[336,BY]],UC:[[200,190],[200,BY]],ALU:[[115,262],[115,BY]],ACC:[[60,427],[44,427],[44,BY]],MAR:[[520,265],[520,BY]],MBR:[[560,174],[560,BY]]};
+const STUB={PC:[[370,265],[370,BY]],IR:[[336,174],[336,BY]],UC:[[200,190],[200,BY]],ALU:[[115,262],[115,BY]],ACC:[[60,427],[44,427],[44,BY]],MAR:[[508,265],[508,BY]],MBR:[[560,174],[560,BY]]};
 function route(a){
   const cy=a.cell!=null?52+28*a.cell+12.5:0;
-  if(a.from==='MAR'&&a.to==='mem')return [[580,290],[666,290],[666,cy],[690,cy]];
+  if(a.from==='MAR'&&a.to==='mem')return [[568,290],[666,290],[666,cy],[690,cy]];
   if(a.from==='mem'&&a.to==='MBR')return [[690,cy],[668,cy],[668,147],[588,147]];
   if(a.from==='MBR'&&a.to==='mem')return [[588,147],[668,147],[668,cy],[690,cy]];
   if(a.from==='ALU'&&a.to==='ACC')return [[170,336],[170,404]];
