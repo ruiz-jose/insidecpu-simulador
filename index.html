@@ -69,6 +69,8 @@ header p{margin:0;max-width:68ch;color:var(--muted)}
 #w-ctrl.active{stroke:var(--copper);stroke-dasharray:10 7;animation:march .6s linear infinite}
 @keyframes march{to{stroke-dashoffset:-17}}
 .wlbl{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+.wires .w8{stroke-width:7}.wires .w4{stroke-width:2.5}
+.bw line{stroke:var(--ink);stroke-width:1.5;opacity:.7}.bw text{font-family:var(--f-mono);font-size:10px;font-weight:700;fill:var(--ink);text-anchor:middle;opacity:.8}
 .lamp rect{fill:var(--chip);stroke:var(--line)}
 .lamp text{font-family:var(--f-mono);font-size:9px;font-weight:600;fill:var(--muted);text-anchor:middle}
 .lamp.on rect{fill:var(--ph);stroke:var(--ph)}
@@ -89,7 +91,7 @@ header p{margin:0;max-width:68ch;color:var(--muted)}
 .fld .fc{font-family:var(--f-body);font-size:9px;fill:var(--c);text-anchor:middle;font-weight:600}
 .fld.act rect{fill:color-mix(in srgb,var(--c) 32%,var(--panel));stroke-width:2.5}
 .fld{transition:opacity .25s}.fld.dim{opacity:.35}
-#w-op{stroke:var(--op);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.45;transition:opacity .25s}
+#w-op{stroke:var(--op);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.45;transition:opacity .25s}
 #w-op.act{opacity:1}
 .opwl{font-family:var(--f-mono);font-size:9px;font-weight:600;fill:var(--op)}
 .opc{fill:var(--op)}
@@ -240,21 +242,26 @@ body{margin:0}
   <text class="lbl" x="676" y="44">MEMORIA PRINCIPAL</text>
 
   <g class="wires" id="wires">
-    <line x1="44" y1="220" x2="584" y2="220"/>
+    <line class="w8" x1="44" y1="220" x2="584" y2="220"/>
     <polyline points="200,190 200,220"/>
-    <polyline points="560,174 560,220"/>
-    <polyline points="331,178 331,220"/>
-    <polyline points="115,262 115,220"/>
-    <polyline points="60,425 44,425 44,220"/>
-    <polyline points="508,265 508,220"/>
-    <polyline points="370,265 370,220"/>
-    <polyline points="170,340 170,400"/>
-    <polyline points="228,425 292,425 292,246 225,246 225,262"/>
-    <line id="w-addr" x1="568" y1="290" x2="660" y2="290"/>
-    <line id="w-data" x1="594" y1="147" x2="660" y2="147"/>
+    <polyline class="w8" points="560,174 560,220"/>
+    <polyline class="w8" points="331,178 331,220"/>
+    <polyline class="w8" points="115,262 115,220"/>
+    <polyline class="w8" points="60,425 44,425 44,220"/>
+    <polyline class="w4" points="508,265 508,220"/>
+    <polyline class="w4" points="370,265 370,220"/>
+    <polyline class="w8" points="170,340 170,400"/>
+    <polyline class="w8" points="228,425 292,425 292,246 225,246 225,262"/>
+    <line class="w4" id="w-addr" x1="568" y1="290" x2="660" y2="290"/>
+    <line class="w8" id="w-data" x1="594" y1="147" x2="660" y2="147"/>
     <polyline id="w-ctrl" points="40,150 28,150 28,522 660,522"/>
   </g>
   <text class="wlbl" x="440" y="238" text-anchor="middle">bus interno</text>
+  <g class="bw"><line x1="464" y1="229" x2="476" y2="211"/><text x="484" y="210">8</text></g>
+  <g class="bw"><line x1="621" y1="156" x2="633" y2="138"/><text x="627" y="171">8 bits</text></g>
+  <g class="bw"><line x1="610" y1="297" x2="618" y2="283"/><text x="614" y="310">4 bits</text></g>
+  <g class="bw"><line x1="502" y1="252" x2="514" y2="240"/><text x="522" y="256">4</text></g>
+  <g class="bw"><line x1="364" y1="252" x2="376" y2="240"/><text x="384" y="256">4</text></g>
   <text class="wlbl" x="605" y="282" text-anchor="middle">direcciones</text>
   <text class="wlbl" x="627" y="139" text-anchor="middle">datos</text>
   <text class="wlbl" x="340" y="514" text-anchor="middle">bus de control</text>
@@ -426,7 +433,7 @@ function build(prog,desc){
   I(['MAR','MBR'],'El MAR, registro de dirección de memoria, y el MBR, registro intermedio de memoria, son la puerta entre la CPU y la memoria. En el MAR se pone la dirección a la que se quiere acceder, y por el MBR entra o sale el dato.');
   I(['IR','UC'],'El IR, registro de instrucción, guarda la instrucción que se está ejecutando, dividida en dos campos: el código de operación (los 4 bits de mayor peso, en ámbar) y la dirección (los 4 de menor peso, en celeste). La Unidad de Control la interpreta y da las órdenes: qué registro se copia en cuál, y cuándo leer o escribir la memoria.');
   I(['ALU','ACC'],'La ALU, unidad aritmético-lógica, hace las cuentas. El resultado queda en el acumulador, ACC. La bandera Z se pone en 1 cuando el resultado es cero.');
-  I(['wires'],'Todo viaja por buses. El bus interno une los registros, y hacia la memoria salen tres: el de direcciones, el de datos y el de control.');
+  I(['wires'],'Todo viaja por buses. El bus interno une los registros, y hacia la memoria salen tres: el de direcciones, el de datos y el de control. El ancho de cada línea muestra cuántos bits lleva: el bus de datos y el bus interno llevan 8 bits y se dibujan anchos; el bus de direcciones lleva 4 bits y es más angosto.');
   I(['mem'],`El programa cargado es: ${code.length?code.join(', '):'ninguna instrucción (igual la CPU va a leer la celda 0)'}. ${desc} Cada instrucción pasa por dos etapas que se repiten siempre: el ciclo de búsqueda (o captación) y el ciclo de ejecución. Interpretar la instrucción, decodificarla, es el primer paso de la ejecución. Eso es el ciclo de instrucción.`);
   const introLen=out.length;
 
@@ -588,7 +595,7 @@ function animPill(pts,label,dur,tok,kind){
   return new Promise(res=>{
     const id=++pillId;
     const g=$('pill');g.setAttribute('class',kind||'');const r=g.querySelector('rect'),t=g.querySelector('text');
-    t.textContent=label;const w=label.length*7.6+20;r.setAttribute('width',w);r.setAttribute('x',-w/2);r.setAttribute('y',-11);
+    t.textContent=label;const big=label.replace(/\s/g,'').length>4,h=big?26:17;t.style.fontSize=big?'13px':'10.5px';const w=label.length*(big?8.2:6.6)+(big?22:12);r.setAttribute('width',w);r.setAttribute('x',-w/2);r.setAttribute('height',h);r.setAttribute('rx',h/2);r.setAttribute('y',-h/2);
     const L=[];let tot=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(l);tot+=l;}
     const at=k=>{let d=k*tot;for(let i=0;i<L.length;i++){if(d<=L[i]||i===L.length-1){const f=L[i]?Math.min(1,d/L[i]):1;return [pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f];}d-=L[i];}};
     g.style.opacity=1;const t0=performance.now();
