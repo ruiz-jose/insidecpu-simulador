@@ -13,6 +13,7 @@
 :root{
   --bg:#EDF0F5; --panel:#FFFFFF; --chip:#E1E6EE; --stage:#F6F8FB; --cell:#FFFFFF;
   --ink:#172033; --muted:#5B657A; --line:#C6CEDB; --trace:#A3AEC0;
+  --op:#B7790A; --addr:#0B83A8;
   --fetch:#2F5BD3; --decode:#B7790A; --exec:#12866C; --end:#172033; --intro:#8A94A8;
   --copper:#B85C2C; --glow:#FBE3D2; --selfill:#EEF3FF; --ok:#12866C; --bad:#C2412D;
   --f-display:"Space Grotesk",system-ui,sans-serif;
@@ -23,12 +24,14 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0E1420; --panel:#162030; --chip:#121A28; --stage:#0B111B; --cell:#18222F;
   --ink:#E6EAF2; --muted:#98A2B6; --line:#2C384D; --trace:#3F4D66;
+  --op:#EDB23E; --addr:#38BDF8;
   --fetch:#7398FF; --decode:#EDB23E; --exec:#3CCBA2; --end:#E6EAF2; --intro:#6E7990;
   --copper:#E08A55; --glow:#3B2717; --selfill:#1A2744; --ok:#3CCBA2; --bad:#F07A63;
   color-scheme:dark;}}
 :root[data-theme="dark"]{
   --bg:#0E1420; --panel:#162030; --chip:#121A28; --stage:#0B111B; --cell:#18222F;
   --ink:#E6EAF2; --muted:#98A2B6; --line:#2C384D; --trace:#3F4D66;
+  --op:#EDB23E; --addr:#38BDF8;
   --fetch:#7398FF; --decode:#EDB23E; --exec:#3CCBA2; --end:#E6EAF2; --intro:#6E7990;
   --copper:#E08A55; --glow:#3B2717; --selfill:#1A2744; --ok:#3CCBA2; --bad:#F07A63;
   color-scheme:dark;}
@@ -79,6 +82,18 @@ header p{margin:0;max-width:68ch;color:var(--muted)}
 .cell.code .cdis{fill:var(--ink);font-weight:600}
 .cell.pcat .caddr{fill:var(--fetch);font-weight:600}
 #pill rect{fill:var(--copper)}
+#pill.op rect{fill:var(--op)} #pill.addr rect{fill:var(--addr)}
+.fld.op{--c:var(--op)} .fld.ad{--c:var(--addr)}
+.fld rect{fill:color-mix(in srgb,var(--c) 12%,var(--panel));stroke:var(--c);stroke-width:1.5;transition:fill .25s,stroke-width .25s,opacity .25s}
+.fld .fv{font-family:var(--f-mono);font-weight:600;font-size:15px;fill:var(--ink);text-anchor:middle}
+.fld .fc{font-family:var(--f-body);font-size:9px;fill:var(--c);text-anchor:middle;font-weight:600}
+.fld.act rect{fill:color-mix(in srgb,var(--c) 32%,var(--panel));stroke-width:2.5}
+.fld{transition:opacity .25s}.fld.dim{opacity:.35}
+#w-op{stroke:var(--op);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.45;transition:opacity .25s}
+#w-op.act{opacity:1}
+.opwl{font-family:var(--f-mono);font-size:9px;font-weight:600;fill:var(--op)}
+.opc{fill:var(--op)}
+.rval.addr{fill:var(--addr)}
 #pill text{font-family:var(--f-mono);font-size:12px;font-weight:600;fill:#fff;text-anchor:middle;dominant-baseline:central}
 #incb{font-family:var(--f-mono);font-weight:600;font-size:16px;fill:var(--copper)}
 .sigt{font-family:var(--f-mono);font-size:11px;font-weight:600;fill:var(--copper)}
@@ -166,6 +181,8 @@ td.dim{color:var(--muted)}
 .fmt{display:flex;font-family:var(--f-mono);font-size:13px;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;max-width:360px}
 .fmt div{flex:1;padding:8px;text-align:center}
 .fmt div+div{border-left:1.5px solid var(--line)}
+.fmt div:first-child{color:var(--op);font-weight:600}
+.fmt div:nth-child(2){color:var(--addr);font-weight:600}
 .fmt small{display:block;font-family:var(--f-body);color:var(--muted);font-size:11.5px}
 details{font-size:14px;color:var(--muted)}
 details summary{cursor:pointer;color:var(--ink);font-weight:500}
@@ -226,7 +243,7 @@ body{margin:0}
     <line x1="44" y1="220" x2="584" y2="220"/>
     <polyline points="200,190 200,220"/>
     <polyline points="560,174 560,220"/>
-    <polyline points="336,174 336,220"/>
+    <polyline points="331,178 331,220"/>
     <polyline points="115,262 115,220"/>
     <polyline points="60,425 44,425 44,220"/>
     <polyline points="508,265 508,220"/>
@@ -253,11 +270,14 @@ body{margin:0}
   </g>
 
   <g class="unit" id="e-IR">
-    <rect class="box" x="250" y="120" width="168" height="54" rx="8"/>
-    <text class="rlbl" x="260" y="137">IR <tspan class="n">registro de instrucción</tspan></text>
-    <text class="rval" id="v-IR" x="260" y="162">---- ----</text>
-    <text class="rsub" id="d-IR" x="408" y="162" text-anchor="end">—</text>
+    <rect class="box" x="250" y="112" width="168" height="66" rx="8"/>
+    <text class="rlbl" x="260" y="129">IR <tspan class="n">registro de instrucción</tspan></text>
+    <g class="fld op" id="f-op"><rect x="258" y="136" width="46" height="23" rx="4"/><text class="fv" id="v-IRop" x="281" y="153">----</text><text class="fc" x="281" y="172">cód. op.</text></g>
+    <g class="fld ad" id="f-ad"><rect x="308" y="136" width="46" height="23" rx="4"/><text class="fv" id="v-IRad" x="331" y="153">----</text><text class="fc" x="331" y="172">dirección</text></g>
+    <text class="rsub" id="d-IR" x="410" y="153" text-anchor="end">—</text>
   </g>
+  <polyline id="w-op" points="281,112 281,88 240,88"/>
+  <text class="opwl" x="246" y="82">cód. op.</text>
   <g class="unit" id="e-PC">
     <rect class="box" x="310" y="265" width="120" height="54" rx="8"/>
     <text class="rlbl" x="320" y="282">PC <tspan class="n">contador prog.</tspan></text>
@@ -340,7 +360,7 @@ body{margin:0}
 
     <div class="panel">
       <h2>Repertorio de instrucciones</h2>
-      <p>Cada instrucción ocupa una celda de 8 bits: los 4 de la izquierda dicen qué hacer y los 4 de la derecha, sobre qué dirección.</p>
+      <p>Cada instrucción ocupa una celda de 8 bits: los 4 de mayor peso (izquierda) son el código de operación, que dice qué hacer, y los 4 de menor peso (derecha), la dirección sobre la que se trabaja.</p>
       <div class="fmt"><div>0011<small>código de operación</small></div><div>1110<small>dirección (operando)</small></div></div>
       <div class="tscroll">
         <table>
@@ -404,7 +424,7 @@ function build(prog,desc){
   I(['mem'],'A la derecha está la memoria principal. Cada celda tiene una dirección, de 0 a 15, y guarda 8 bits. El programa y los datos conviven en la misma memoria: es la idea de von Neumann.');
   I(['PC'],'El PC, contador de programa, guarda la dirección de la próxima instrucción que hay que buscar. Arranca en 0.');
   I(['MAR','MBR'],'El MAR, registro de dirección de memoria, y el MBR, registro intermedio de memoria, son la puerta entre la CPU y la memoria. En el MAR se pone la dirección a la que se quiere acceder, y por el MBR entra o sale el dato.');
-  I(['IR','UC'],'El IR, registro de instrucción, guarda la instrucción que se está ejecutando. La Unidad de Control la interpreta y da las órdenes: qué registro se copia en cuál, y cuándo leer o escribir la memoria.');
+  I(['IR','UC'],'El IR, registro de instrucción, guarda la instrucción que se está ejecutando, dividida en dos campos: el código de operación (los 4 bits de mayor peso, en ámbar) y la dirección (los 4 de menor peso, en celeste). La Unidad de Control la interpreta y da las órdenes: qué registro se copia en cuál, y cuándo leer o escribir la memoria.');
   I(['ALU','ACC'],'La ALU, unidad aritmético-lógica, hace las cuentas. El resultado queda en el acumulador, ACC. La bandera Z se pone en 1 cuando el resultado es cero.');
   I(['wires'],'Todo viaja por buses. El bus interno une los registros, y hacia la memoria salen tres: el de direcciones, el de datos y el de control.');
   I(['mem'],`El programa cargado es: ${code.length?code.join(', '):'ninguna instrucción (igual la CPU va a leer la celda 0)'}. ${desc} Cada instrucción pasa por dos etapas que se repiten siempre: el ciclo de búsqueda (o captación) y el ciclo de ejecución. Interpretar la instrucción, decodificarla, es el primer paso de la ejecución. Eso es el ciclo de instrucción.`);
@@ -438,17 +458,17 @@ function build(prog,desc){
     const op=v>>4,a=v&15,valid=op<OPS.length,name=valid?OPS[op]:null;
     s.uc=`${bin(op,4)} → ${valid?name:'¿?'}`;q=null;
     if(valid&&qD<2){qD++;const others=OPS.filter(o=>o!==name);const pick=[];let r=out.length*31;while(pick.length<3){r=(r*9301+49297)%233280;const o=others[r%others.length];if(!pick.includes(o))pick.push(o);}
-      q=mkQ(out.length,`En el IR quedó ⟨${bin(v)}⟩. ¿Qué instrucción es? (Podés mirar el repertorio, abajo.)`,fmtIns(name,a),pick.map(o=>fmtIns(o,a)),`Los 4 bits de la izquierda, ⟨${bin(op,4)}⟩, son el código de ${name}${name==='HALT'?'':`; los de la derecha, ⟨${bin(a,4)}⟩, son el ${a}`}.`);}
+      q=mkQ(out.length,`En el IR quedó ⟨${bin(v)}⟩. ¿Qué instrucción es? (Podés mirar el repertorio, abajo.)`,fmtIns(name,a),pick.map(o=>fmtIns(o,a)),`Los 4 bits de mayor peso, ⟨${bin(op,4)}⟩, son el código de ${name}${name==='HALT'?'':`; los de menor peso, ⟨${bin(a,4)}⟩, son el ${a}`}.`);}
     let dt;
-    if(!valid)dt=`Ejecución. La Unidad de Control intenta interpretar la instrucción: mira los 4 bits de la izquierda del IR, ⟨${bin(op,4)}⟩, y no los reconoce: no corresponden a ninguna instrucción.`;
-    else if(V||!seen.has(name))dt=`Etapa 2, ciclo de ejecución. Primero, la Unidad de Control interpreta (decodifica) la instrucción: mira los 4 bits de la izquierda del IR, ⟨${bin(op,4)}⟩, que son el código de operación, y reconoce ${name}.`+(name==='HALT'?' Es la orden de detenerse.':` Los 4 bits de la derecha, ⟨${bin(a,4)}⟩, son el operando: ${name==='JMP'||name==='JZ'?'la dirección a la que saltar':'la dirección del dato'}, ${a}.`);
-    else dt=`Ejecución: la Unidad de Control interpreta ⟨${bin(op,4)}⟩: es ${name}${name==='HALT'?'':`, con operando ${a}`}.`;
-    add({...base,phase:'exec',rtl:'decodificar cód. op.',hl:['IR','UC'],anims:[{from:'IR',to:'UC',val:bin(op,4)}],q,text:dt});
+    if(!valid)dt=`Ejecución. La Unidad de Control intenta interpretar la instrucción: le llegan los 4 bits de mayor peso del IR, ⟨${bin(op,4)}⟩, y no los reconoce: no corresponden a ninguna instrucción.`;
+    else if(V||!seen.has(name))dt=`Etapa 2, ciclo de ejecución. Primero, la Unidad de Control interpreta (decodifica) la instrucción: los 4 bits de mayor peso del IR, ⟨${bin(op,4)}⟩, el código de operación, viajan por un cable directo hasta el decodificador, que reconoce ${name}.`+(name==='HALT'?' Es la orden de detenerse.':` Los 4 bits de menor peso, ⟨${bin(a,4)}⟩, son el operando: ${name==='JMP'||name==='JZ'?'la dirección a la que saltar':'la dirección del dato'}, ${a}. ${name==='JMP'?'Por eso van a ir al PC.':name==='JZ'?'Si corresponde saltar, van a ir al PC.':'En el paso siguiente salen hacia el MAR.'}`);
+    else dt=`Ejecución: el código de operación ⟨${bin(op,4)}⟩ va a la Unidad de Control: es ${name}${name==='HALT'?'':`, con operando ${a}`}.`;
+    add({...base,phase:'exec',rtl:'decodificar cód. op.',hl:['IR','UC'],anims:[{from:'IR',to:'UC',val:bin(op,4),kind:'op'}],q,text:dt});
     // Ciclo de ejecución: se lleva a cabo la operación
     const first=valid&&!seen.has(name);if(valid)seen.add(name);
     const E=o=>add({...base,phase:'exec',...o});
-    const loadAddr=()=>{s.mar=a;E({rtl:'MAR ← IR.dir',hl:['IR','MAR'],anims:[{from:'IR',to:'MAR',val:bin(a,4)}],
-      text:first?`Sigue la ejecución de ⟨${ins}⟩: la Unidad de Control copia el operando del IR, la dirección ${a}, al MAR.`:`Ejecución: la dirección ${a} pasa al MAR.`});};
+    const loadAddr=()=>{s.mar=a;E({rtl:'MAR ← IR.dir',hl:['IR','MAR'],anims:[{from:'IR',to:'MAR',val:bin(a,4),kind:'addr'}],
+      text:first?`Sigue la ejecución de ⟨${ins}⟩: ahora salen los 4 bits de menor peso del IR, ⟨${bin(a,4)}⟩, la dirección ${a}, y viajan por el bus interno hasta el MAR.`:`Ejecución: la dirección del IR, ${a}, pasa al MAR.`});};
     const readMem=()=>{const m=s.mem[a];s.mdr=m;s.sel=a;s.sig='LEER';E({rtl:'MBR ← M[MAR]',hl:['MAR','mem','MBR','UC'],anims:[{from:'MAR',to:'mem',cell:a,val:bin(a,4),sig:'LEER'},{from:'mem',to:'MBR',cell:a,val:bin(m),sig:'LEER'}],
       text:first?`Se lee la celda ${a}: el valor ${m}, ⟨${bin(m)}⟩, viaja por el bus de datos hasta el MBR.`:`Se lee la celda ${a}: llega ${m} al MBR.`});return m;};
     if(!valid){E({rtl:'detener',hl:['UC'],text:'Como la instrucción no existe, la CPU se detiene. En una computadora real esto dispara una excepción.'});ended=true;}
@@ -471,9 +491,9 @@ function build(prog,desc){
       E({rtl:'M[MAR] ← MBR',hl:['MAR','MBR','mem','UC'],anims:[{from:'MAR',to:'mem',cell:a,val:bin(a,4),sig:'ESCRIBIR'},{from:'MBR',to:'mem',cell:a,val:bin(A),sig:'ESCRIBIR'}],q,
         text:first?`La Unidad de Control activa ESCRIBIR. La dirección ${a} viaja por el bus de direcciones y el dato por el bus de datos: la celda ${a} ahora vale ${A}.`:`Se escribe ${A} en la celda ${a}.`});}
     else if(name==='JMP'){s.pc=a;jumpedFrom=p;
-      E({rtl:'PC ← IR.dir',hl:['IR','PC'],anims:[{from:'IR',to:'PC',val:bin(a,4)}],text:first?`Salto: el operando del IR, ${a}, se copia al PC. La próxima búsqueda va a ser en la dirección ${a} y no en la ${np}.`:`Salto: PC ← ${a}.`});}
+      E({rtl:'PC ← IR.dir',hl:['IR','PC'],anims:[{from:'IR',to:'PC',val:bin(a,4),kind:'addr'}],text:first?`Salto: los 4 bits de menor peso del IR, la dirección ${a}, se copian al PC. La próxima búsqueda va a ser en la dirección ${a} y no en la ${np}.`:`Salto: PC ← ${a}.`});}
     else if(name==='JZ'){
-      if(s.z){s.pc=a;jumpedFrom=p;E({rtl:'si Z=1: PC ← IR.dir',hl:['ACC','UC','IR','PC'],anims:[{from:'IR',to:'PC',val:bin(a,4)}],text:`Salto condicional. La Unidad de Control mira la bandera Z: vale 1, porque el acumulador es 0. Entonces salta y el PC pasa a ${a}.`});}
+      if(s.z){s.pc=a;jumpedFrom=p;E({rtl:'si Z=1: PC ← IR.dir',hl:['ACC','UC','IR','PC'],anims:[{from:'IR',to:'PC',val:bin(a,4),kind:'addr'}],text:`Salto condicional. La Unidad de Control mira la bandera Z: vale 1, porque el acumulador es 0. Entonces salta y el PC pasa a ${a}.`});}
       else E({rtl:'si Z=1: PC ← IR.dir',hl:['ACC','UC'],text:`Salto condicional. La bandera Z vale 0 (el acumulador vale ${s.acc}), así que no salta. El PC sigue en ${s.pc}.`});
     }
   }
@@ -492,12 +512,13 @@ for(let i=0;i<16;i++){const y=52+28*i;const g=document.createElementNS(NS,'g');g
 
 /* ---------- Rutas de las animaciones ---------- */
 const BY=220;
-const STUB={PC:[[370,265],[370,BY]],IR:[[336,174],[336,BY]],UC:[[200,190],[200,BY]],ALU:[[115,262],[115,BY]],ACC:[[60,427],[44,427],[44,BY]],MAR:[[508,265],[508,BY]],MBR:[[560,174],[560,BY]]};
+const STUB={PC:[[370,265],[370,BY]],IR:[[331,178],[331,BY]],UC:[[200,190],[200,BY]],ALU:[[115,262],[115,BY]],ACC:[[60,427],[44,427],[44,BY]],MAR:[[508,265],[508,BY]],MBR:[[560,174],[560,BY]]};
 function route(a){
   const cy=a.cell!=null?52+28*a.cell+12.5:0;
   if(a.from==='MAR'&&a.to==='mem')return [[568,290],[666,290],[666,cy],[690,cy]];
   if(a.from==='mem'&&a.to==='MBR')return [[690,cy],[668,cy],[668,147],[594,147]];
   if(a.from==='MBR'&&a.to==='mem')return [[594,147],[668,147],[668,cy],[690,cy]];
+  if(a.from==='IR'&&a.to==='UC')return [[281,112],[281,88],[234,88]];
   if(a.from==='ALU'&&a.to==='ACC')return [[170,336],[170,404]];
   if(a.from==='ACC'&&a.to==='ALUin')return [[228,427],[292,427],[292,246],[225,246],[225,266]];
   return STUB[a.from].concat(STUB[a.to].slice().reverse());
@@ -516,11 +537,14 @@ function setReg(id,v,d){$('v-'+id).textContent=v;$('d-'+id).textContent=d;}
 function renderState(s,st,prev){
   app.dataset.phase=st.phase;
   setReg('PC',bin(s.pc,4),'= '+s.pc);
-  setReg('IR',s.ir==null?'---- ----':bin(s.ir),s.ir==null?'—':dis(s.ir));
+  $('v-IRop').textContent=s.ir==null?'----':bin(s.ir>>4,4);$('v-IRad').textContent=s.ir==null?'----':bin(s.ir&15,4);$('d-IR').textContent=s.ir==null?'—':dis(s.ir);
+  const opAct=st.rtl==='decodificar cód. op.',adAct=st.anims.some(a=>a.from==='IR'&&a.kind==='addr');
+  $('f-op').classList.toggle('act',opAct);$('f-op').classList.toggle('dim',adAct);$('f-ad').classList.toggle('act',adAct);$('f-ad').classList.toggle('dim',opAct);$('w-op').classList.toggle('act',opAct);
+  $('v-MAR').classList.toggle('addr',st.anims.some(a=>a.from==='IR'&&a.to==='MAR'));$('v-PC').classList.toggle('addr',st.anims.some(a=>a.from==='IR'&&a.to==='PC'));
   setReg('MAR',s.mar==null?'----':bin(s.mar,4),s.mar==null?'':'= '+s.mar);
   setReg('MBR',s.mdr==null?'---- ----':bin(s.mdr),s.mdr==null?'':'= '+s.mdr);
   setReg('ACC',bin(s.acc),'= '+s.acc);$('z-ACC').textContent='Z='+s.z;
-  $('t-uc').textContent=s.uc||'—';$('t-sig').textContent='señal: '+(s.sig||'—');
+  $('t-uc').innerHTML=s.uc?s.uc.replace(/^([01]{4})/,'<tspan class="opc">$1</tspan>'):'—';$('t-sig').textContent='señal: '+(s.sig||'—');
   $('t-alu').textContent=s.alu||'';
   $('t-memsig').textContent=s.sig?`señal recibida: ${s.sig}`:'';
   $('w-ctrl').classList.toggle('active',!!s.sig);
@@ -559,17 +583,19 @@ function renderTimeline(){
 }
 
 /* ---------- Animación ---------- */
-function animPill(pts,label,dur,tok){
+let pillId=0;
+function animPill(pts,label,dur,tok,kind){
   return new Promise(res=>{
-    const g=$('pill'),r=g.querySelector('rect'),t=g.querySelector('text');
+    const id=++pillId;
+    const g=$('pill');g.setAttribute('class',kind||'');const r=g.querySelector('rect'),t=g.querySelector('text');
     t.textContent=label;const w=label.length*7.6+20;r.setAttribute('width',w);r.setAttribute('x',-w/2);r.setAttribute('y',-11);
     const L=[];let tot=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(l);tot+=l;}
     const at=k=>{let d=k*tot;for(let i=0;i<L.length;i++){if(d<=L[i]||i===L.length-1){const f=L[i]?Math.min(1,d/L[i]):1;return [pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f];}d-=L[i];}};
     g.style.opacity=1;const t0=performance.now();
-    const f=now=>{if(tok!==seekTok){g.style.opacity=0;return res();}
+    const f=now=>{if(tok!==seekTok){if(id===pillId)g.style.opacity=0;return res();}
       let k=Math.min(1,(now-t0)/dur);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const [x,y]=at(e);
       g.setAttribute('transform',`translate(${x},${y})`);
-      if(k<1)requestAnimationFrame(f);else setTimeout(()=>{g.style.opacity=0;res();},90);};
+      if(k<1)requestAnimationFrame(f);else setTimeout(()=>{if(id===pillId)g.style.opacity=0;res();},90);};
     requestAnimationFrame(f);
   });
 }
@@ -580,7 +606,7 @@ async function runAnims(st,tok){
     if(tok!==seekTok)return;
     if(a.sig){$('w-ctrl').classList.add('active');$('t-sig').textContent='señal: '+a.sig;$('t-memsig').textContent='señal recibida: '+a.sig;}
     if(a.type==='inc'){const b=$('incb');b.setAttribute('opacity',1);flash($('e-PC'));await wait(dur*.7);b.setAttribute('opacity',0);}
-    else await animPill(route(a),a.val,dur,tok);
+    else await animPill(route(a),a.val,dur,tok,a.kind);
   }
 }
 

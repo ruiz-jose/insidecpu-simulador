@@ -21,6 +21,7 @@ Abrilo en: https://ruiz-jose.github.io/insidecpu-simulador/
 El tamaño de cada registro sigue a su cantidad de bits: ACC, IR y MBR (8 bits) son iguales entre sí, y PC y MAR (4 bits) son más chicos. Arriba del bus interno están el IR, a la izquierda, y el MBR; debajo, el PC, a la izquierda, y el MAR.
 
 - **ACC, IR y MBR** guardan palabras de 8 bits.
+- **El IR muestra sus dos campos**: el código de operación (4 bits de mayor peso, en ámbar) y la dirección (4 bits de menor peso, en celeste). Al empezar la ejecución, el código de operación viaja por un cable directo a la Unidad de Control, que lo decodifica; en el paso siguiente la dirección sale por el bus interno hacia el MAR (o hacia el PC, en JMP y JZ).
 - **PC y MAR** guardan direcciones, de 4 bits, porque la memoria tiene 16 celdas.
 
 Es un solo archivo, `index.html`, sin dependencias aparte de las fuentes de Google Fonts.
