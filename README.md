@@ -10,7 +10,8 @@ Abrilo en: https://ruiz-jose.github.io/insidecpu-simulador/
 
 - **Controles arriba.** La barra de arriba queda fija aunque bajes por la página. Tiene ⟲ (volver al principio), ◀ Paso, ▶ Reproducir, Paso ▶, la velocidad, las preguntas y la voz.
 - **Línea de tiempo.** Está debajo de los controles y tiene un color por etapa: presentación, ciclo de búsqueda y ciclo de ejecución. Los puntos marcan las preguntas. Tocá un paso para saltar a él.
-- **Esquema y narración.** El esquema de la CPU y la memoria va con la narración al costado (en el celular, abajo). Las pestañas **1 · Búsqueda** y **2 · Ejecución** se encienden según la etapa en curso, junto con la microoperación del paso, por ejemplo `MAR ← PC`.
+- **Esquema y narración.** El esquema de la CPU y la memoria va con la narración al costado (en el celular, abajo). Las pestañas **1 · Búsqueda** y **2 · Ejecución** se encienden según la etapa en curso, y los registros que intervienen se resaltan con el color de la etapa.
+- **Microoperaciones.** Debajo de las pestañas aparece la lista de microoperaciones de la etapa en curso (por ejemplo, en la búsqueda: `MAR ← PC`, `MBR ← M[MAR]`, `PC ← PC + 1`, `IR ← MBR`). Las ya hechas llevan un punto lleno y la actual está resaltada; tocá una para ir a ese paso.
 - **Atajos de teclado.** Barra espaciadora para reproducir o pausar, y flechas ← → para avanzar o retroceder un paso.
 - **Laboratorio.** Más abajo podés elegir un ejemplo (sumar, restar, cuenta regresiva) o escribir tu propio programa celda por celda, y ejecutarlo.
 - **Repertorio de instrucciones.** También más abajo están las instrucciones: HALT, LOAD, STORE, ADD, SUB, JMP y JZ.

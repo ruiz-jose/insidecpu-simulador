@@ -54,7 +54,7 @@ header p{margin:0;max-width:68ch;color:var(--muted)}
 .memchip{fill:var(--chip);stroke:var(--line);stroke-width:1.5}
 .lbl{font-family:var(--f-display);font-weight:700;font-size:15px;fill:var(--muted);letter-spacing:.06em}
 .unit rect.box,.unit polygon{fill:var(--panel);stroke:var(--line);stroke-width:1.5;transition:stroke .25s,stroke-width .25s}
-.unit.on rect.box,.unit.on polygon{stroke:var(--ph);stroke-width:3}
+.unit.on rect.box,.unit.on polygon{stroke:var(--ph);stroke-width:3;fill:color-mix(in srgb,var(--ph) 9%,var(--panel))}
 .unit.flash rect.box,.unit.flash polygon{animation:flash 1s ease-out}
 @keyframes flash{0%{fill:var(--glow)}100%{fill:var(--panel)}}
 .rlbl{font-family:var(--f-body);font-weight:600;font-size:12px;fill:var(--ink)}
@@ -104,6 +104,15 @@ code,.mono{font-family:var(--f-mono);font-size:.92em}
 .stages span{font-family:var(--f-mono);font-size:12.5px;font-weight:600;text-align:center;padding:6px 4px;border-radius:8px;border:1.5px solid var(--line);color:var(--muted);transition:background .25s,color .25s,border-color .25s}
 .stages span.on{background:var(--ph);border-color:var(--ph);color:var(--panel)}
 .chipph[hidden]{display:none}
+.micro{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-family:var(--f-mono);font-size:13px}
+.micro:empty{display:none}
+.micro li{display:flex;gap:9px;align-items:center;padding:4px 8px;border-radius:7px;color:var(--muted);cursor:pointer}
+.micro li:hover{background:var(--stage)}
+.micro li::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid var(--line);flex:none;box-sizing:border-box}
+.micro li.done{color:var(--ink)}
+.micro li.done::before{background:var(--ph);border-color:var(--ph)}
+.micro li.cur{background:color-mix(in srgb,var(--ph) 14%,var(--panel));color:var(--ink);font-weight:600}
+.micro li.cur::before{background:var(--ph);border-color:var(--ph);box-shadow:0 0 0 3px color-mix(in srgb,var(--ph) 30%,transparent)}
 .capmeta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;color:var(--muted)}
 .chipph{font-family:var(--f-mono);font-size:12px;font-weight:600;letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:var(--ph);color:var(--panel)}
 #rtl{font-family:var(--f-mono);font-size:13px;color:var(--ink);background:var(--stage);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
@@ -223,14 +232,14 @@ body{margin:0}
     <polyline points="508,265 508,220"/>
     <polyline points="370,265 370,220"/>
     <polyline points="170,340 170,400"/>
-    <polyline points="220,425 292,425 292,246 225,246 225,262"/>
+    <polyline points="228,425 292,425 292,246 225,246 225,262"/>
     <line id="w-addr" x1="568" y1="290" x2="660" y2="290"/>
-    <line id="w-data" x1="588" y1="147" x2="660" y2="147"/>
+    <line id="w-data" x1="594" y1="147" x2="660" y2="147"/>
     <polyline id="w-ctrl" points="40,150 28,150 28,522 660,522"/>
   </g>
   <text class="wlbl" x="440" y="238" text-anchor="middle">bus interno</text>
   <text class="wlbl" x="605" y="282" text-anchor="middle">direcciones</text>
-  <text class="wlbl" x="624" y="139" text-anchor="middle">datos</text>
+  <text class="wlbl" x="627" y="139" text-anchor="middle">datos</text>
   <text class="wlbl" x="340" y="514" text-anchor="middle">bus de control</text>
 
   <g class="unit" id="e-UC">
@@ -244,10 +253,10 @@ body{margin:0}
   </g>
 
   <g class="unit" id="e-IR">
-    <rect class="box" x="256" y="120" width="160" height="54" rx="8"/>
-    <text class="rlbl" x="266" y="137">IR <tspan class="n">registro de instrucción</tspan></text>
-    <text class="rval" id="v-IR" x="266" y="162">---- ----</text>
-    <text class="rsub" id="d-IR" x="406" y="162" text-anchor="end">—</text>
+    <rect class="box" x="250" y="120" width="168" height="54" rx="8"/>
+    <text class="rlbl" x="260" y="137">IR <tspan class="n">registro de instrucción</tspan></text>
+    <text class="rval" id="v-IR" x="260" y="162">---- ----</text>
+    <text class="rsub" id="d-IR" x="408" y="162" text-anchor="end">—</text>
   </g>
   <g class="unit" id="e-PC">
     <rect class="box" x="310" y="265" width="120" height="54" rx="8"/>
@@ -262,11 +271,11 @@ body{margin:0}
     <text class="rsub" id="t-alu" x="170" y="326" text-anchor="middle"></text>
   </g>
   <g class="unit" id="e-ACC">
-    <rect class="box" x="60" y="400" width="160" height="54" rx="8"/>
+    <rect class="box" x="60" y="400" width="168" height="54" rx="8"/>
     <text class="rlbl" x="70" y="417">ACC <tspan class="n">acumulador</tspan></text>
     <text class="rval" id="v-ACC" x="70" y="442">0000 0000</text>
-    <text class="rsub" id="d-ACC" x="210" y="442" text-anchor="end">= 0</text>
-    <text class="rsub" id="z-ACC" x="210" y="417" text-anchor="end">Z=1</text>
+    <text class="rsub" id="d-ACC" x="218" y="442" text-anchor="end">= 0</text>
+    <text class="rsub" id="z-ACC" x="218" y="417" text-anchor="end">Z=1</text>
   </g>
   <g class="unit" id="e-MAR">
     <rect class="box" x="448" y="265" width="120" height="54" rx="8"/>
@@ -275,12 +284,11 @@ body{margin:0}
     <text class="rsub" id="d-MAR" x="558" y="307" text-anchor="end"></text>
   </g>
   <g class="unit" id="e-MBR">
-    <rect class="box" x="428" y="120" width="160" height="54" rx="8"/>
-    <text class="rlbl" x="438" y="137">MBR <tspan class="n">intermedio de memoria</tspan></text>
-    <text class="rval" id="v-MBR" x="438" y="162">---- ----</text>
-    <text class="rsub" id="d-MBR" x="578" y="162" text-anchor="end"></text>
+    <rect class="box" x="426" y="120" width="168" height="54" rx="8"/>
+    <text class="rlbl" x="436" y="137">MBR <tspan class="n">intermedio de memoria</tspan></text>
+    <text class="rval" id="v-MBR" x="436" y="162">---- ----</text>
+    <text class="rsub" id="d-MBR" x="584" y="162" text-anchor="end"></text>
   </g>
-  <text class="rsub" id="t-clock" x="60" y="492">reloj: —</text>
 
   <g id="memg"></g>
   <text class="sigt" id="t-memsig" x="676" y="526"></text>
@@ -303,6 +311,7 @@ body{margin:0}
     <div class="caption" aria-live="polite">
       <div class="stages" aria-hidden="true"><span id="sg-fetch">1 · Búsqueda</span><span id="sg-exec">2 · Ejecución</span></div>
       <div class="capmeta"><span class="chipph" id="phaseChip">Presentación</span><span id="cycleLbl"></span><code id="rtl"></code></div>
+      <ol class="micro" id="micro" aria-label="Microoperaciones de esta etapa"></ol>
       <p id="narr"></p>
     </div>
     </div>
@@ -311,7 +320,7 @@ body{margin:0}
   <section class="lower">
     <div class="panel lab">
       <h2>Laboratorio: cambiá el programa</h2>
-      <p>Elegí un ejemplo o escribí tu propio programa celda por celda. Al ejecutarlo, el video se vuelve a armar con lo que hace la CPU de verdad, incluidos tus errores.</p>
+      <p>Elegí un ejemplo o escribí tu propio programa celda por celda. Al ejecutarlo, la animación se vuelve a armar con lo que hace la CPU de verdad, incluidos tus errores.</p>
       <div class="top">
         <select id="preset" aria-label="Programa de ejemplo">
           <option value="suma">Sumar dos números</option>
@@ -344,7 +353,7 @@ body{margin:0}
         <ul>
           <li>Memoria de 16 celdas de 8 bits, con programa y datos juntos (von Neumann).</li>
           <li>Un solo registro de trabajo, el acumulador, y números sin signo de 0 a 255.</li>
-          <li>Cada paso del video es una microoperación. En una CPU real varias pasan en el mismo pulso de reloj, y además hay caché, pipeline y muchos más registros.</li>
+          <li>Cada paso de la animación es una microoperación. En una CPU real varias pasan en el mismo pulso de reloj, y además hay caché, pipeline y muchos más registros.</li>
         </ul>
       </details>
     </div>
@@ -487,10 +496,10 @@ const STUB={PC:[[370,265],[370,BY]],IR:[[336,174],[336,BY]],UC:[[200,190],[200,B
 function route(a){
   const cy=a.cell!=null?52+28*a.cell+12.5:0;
   if(a.from==='MAR'&&a.to==='mem')return [[568,290],[666,290],[666,cy],[690,cy]];
-  if(a.from==='mem'&&a.to==='MBR')return [[690,cy],[668,cy],[668,147],[588,147]];
-  if(a.from==='MBR'&&a.to==='mem')return [[588,147],[668,147],[668,cy],[690,cy]];
+  if(a.from==='mem'&&a.to==='MBR')return [[690,cy],[668,cy],[668,147],[594,147]];
+  if(a.from==='MBR'&&a.to==='mem')return [[594,147],[668,147],[668,cy],[690,cy]];
   if(a.from==='ALU'&&a.to==='ACC')return [[170,336],[170,404]];
-  if(a.from==='ACC'&&a.to==='ALUin')return [[220,427],[292,427],[292,246],[225,246],[225,266]];
+  if(a.from==='ACC'&&a.to==='ALUin')return [[228,427],[292,427],[292,246],[225,246],[225,266]];
   return STUB[a.from].concat(STUB[a.to].slice().reverse());
 }
 
@@ -515,7 +524,6 @@ function renderState(s,st,prev){
   $('t-alu').textContent=s.alu||'';
   $('t-memsig').textContent=s.sig?`señal recibida: ${s.sig}`:'';
   $('w-ctrl').classList.toggle('active',!!s.sig);
-  $('t-clock').textContent=st.phase==='intro'?'reloj: detenido':`ciclo de instrucción n.º ${st.cycle||'—'} · paso ${cur+1}`;
   ['fetch','exec'].forEach(p=>$('lamp-'+p).classList.toggle('on',st.phase===p));
   for(const u of UNITS){const el=$('e-'+u);el.classList.toggle('on',st.hl.includes(u));
     if(prev){const k={PC:'pc',IR:'ir',MAR:'mar',MBR:'mdr',ACC:'acc'}[u];if(k&&prev[k]!==s[k])flash(el);if(u==='ALU'&&s.alu&&prev.alu!==s.alu)flash(el);}}
@@ -534,8 +542,12 @@ function showCaption(st){
   $('phaseChip').textContent=PH[st.phase];
   const inCycle=st.phase==='fetch'||st.phase==='exec';$('phaseChip').hidden=inCycle;
   $('sg-fetch').classList.toggle('on',st.phase==='fetch');$('sg-exec').classList.toggle('on',st.phase==='exec');
-  $('cycleLbl').textContent=st.phase==='intro'?'Antes de empezar':st.phase==='end'?'Programa terminado':`Ciclo ${st.cycle} · ${st.label}`;
-  $('rtl').textContent=st.rtl||'';
+  $('cycleLbl').textContent=st.phase==='intro'?'Antes de empezar':st.phase==='end'?'Programa terminado':`Ciclo de instrucción n.º ${st.cycle} · ${st.label}`;
+  $('rtl').textContent=inCycle?'':(st.rtl||'');
+  const mic=$('micro');mic.innerHTML='';
+  if(inCycle){const same=j=>steps[j].phase===st.phase&&steps[j].cycle===st.cycle;let a=cur,b=cur;while(a>0&&same(a-1))a--;while(b<steps.length-1&&same(b+1))b++;
+    for(let j=a;j<=b;j++){const li=document.createElement('li');li.textContent=steps[j].rtl;li.className=j<cur?'done':j===cur?'cur':'';
+      li.title='Ir a este paso';li.onclick=()=>{pause();advanceTo(j,false).then(updPlay);};mic.appendChild(li);}}
   $('narr').innerHTML=rich(st.text);
   $('counter').textContent=`paso ${cur+1} / ${steps.length}`;
   const segs=$('timeline').children;for(let i=0;i<segs.length;i++){segs[i].classList.toggle('past',i<=cur);segs[i].classList.toggle('cur',i===cur);}
