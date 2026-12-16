@@ -84,6 +84,13 @@ header p{margin:0;max-width:68ch;color:var(--muted)}
 .cell.code .cdis{fill:var(--ink);font-weight:600}
 .cell.pcat .caddr{fill:var(--fetch);font-weight:600}
 #pill rect{fill:var(--copper)}
+#jumpg path{fill:none;stroke:var(--copper);stroke-width:3;stroke-linecap:round}
+#jumpg .halo{stroke-width:10;opacity:.2}
+#jumpg .head{fill:var(--copper);stroke:none}
+#jumpg .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:jdraw .6s ease-out forwards}
+@keyframes jdraw{to{stroke-dashoffset:0}}
+#z-ACC.look{font-weight:700;font-size:13px;fill:var(--bad)}
+#z-ACC.look.z1{fill:var(--ok)}
 #pill.op rect{fill:var(--op)} #pill.addr rect{fill:var(--addr)}
 .fld.op{--c:var(--op)} .fld.ad{--c:var(--addr)}
 .fld rect{fill:color-mix(in srgb,var(--c) 12%,var(--panel));stroke:var(--c);stroke-width:1.5;transition:fill .25s,stroke-width .25s,opacity .25s}
@@ -318,6 +325,7 @@ body{margin:0}
   </g>
 
   <g id="memg"></g>
+  <g id="jumpg"></g>
   <text class="sigt" id="t-memsig" x="676" y="526"></text>
 
   <text id="incb" x="410" y="258" opacity="0">+1</text>
@@ -437,11 +445,13 @@ function build(prog,desc){
   I(['mem'],`El programa cargado es: ${code.length?code.join(', '):'ninguna instrucción (igual la CPU va a leer la celda 0)'}. ${desc} Cada instrucción pasa por dos etapas que se repiten siempre: el ciclo de búsqueda (o captación) y el ciclo de ejecución. Interpretar la instrucción, decodificarla, es el primer paso de la ejecución. Eso es el ciclo de instrucción.`);
   const introLen=out.length;
 
+  // bucles: tramos del programa que terminan en un salto hacia atrás (para mostrar la vuelta)
+  const loops=prog.map((c,i)=>c.kind==='ins'&&(c.op==='JMP'||c.op==='JZ')&&c.arg<i?[c.arg,i]:null).filter(Boolean);let vuelta=1;
   const seen=new Set(),askedOps=new Set();let qD=0,askedPC=false,askedJump=false,askedStore=false,jumpedFrom=null,ended=false;
   while(!ended&&out.length<420){
     s.cycle++;s.uc='';
     const p=s.pc,v=s.mem[p],ins=dis(v),V=s.cycle===1;
-    const base={cycle:s.cycle,label:ins};
+    const base={cycle:s.cycle,label:ins,vuelta:loops.some(r=>p>=r[0]&&p<=r[1])?vuelta:0};
     // Búsqueda
     let q=null;
     if(jumpedFrom!==null&&!askedJump){askedJump=true;
@@ -497,10 +507,10 @@ function build(prog,desc){
       s.mem[a]=A;s.sel=a;s.sig='ESCRIBIR';
       E({rtl:'M[MAR] ← MBR',hl:['MAR','MBR','mem','UC'],anims:[{from:'MAR',to:'mem',cell:a,val:bin(a,4),sig:'ESCRIBIR'},{from:'MBR',to:'mem',cell:a,val:bin(A),sig:'ESCRIBIR'}],q,
         text:first?`La Unidad de Control activa ESCRIBIR. La dirección ${a} viaja por el bus de direcciones y el dato por el bus de datos: la celda ${a} ahora vale ${A}.`:`Se escribe ${A} en la celda ${a}.`});}
-    else if(name==='JMP'){s.pc=a;jumpedFrom=p;
-      E({rtl:'PC ← IR.dir',hl:['IR','PC'],anims:[{from:'IR',to:'PC',val:bin(a,4),kind:'addr'}],text:first?`Salto: los 4 bits de menor peso del IR, la dirección ${a}, se copian al PC. La próxima búsqueda va a ser en la dirección ${a} y no en la ${np}.`:`Salto: PC ← ${a}.`});}
+    else if(name==='JMP'){s.pc=a;jumpedFrom=p;if(a<p)vuelta++;
+      E({jump:{from:p,to:a},rtl:'PC ← IR.dir',hl:['IR','PC'],anims:[{from:'IR',to:'PC',val:bin(a,4),kind:'addr'}],text:first?`Salto: los 4 bits de menor peso del IR, la dirección ${a}, se copian al PC. La próxima búsqueda va a ser en la dirección ${a} y no en la ${np}.`:`Salto: PC ← ${a}.`});}
     else if(name==='JZ'){
-      if(s.z){s.pc=a;jumpedFrom=p;E({rtl:'si Z=1: PC ← IR.dir',hl:['ACC','UC','IR','PC'],anims:[{from:'IR',to:'PC',val:bin(a,4),kind:'addr'}],text:`Salto condicional. La Unidad de Control mira la bandera Z: vale 1, porque el acumulador es 0. Entonces salta y el PC pasa a ${a}.`});}
+      if(s.z){s.pc=a;jumpedFrom=p;if(a<p)vuelta++;E({jump:{from:p,to:a},rtl:'si Z=1: PC ← IR.dir',hl:['ACC','UC','IR','PC'],anims:[{from:'IR',to:'PC',val:bin(a,4),kind:'addr'}],text:`Salto condicional. La Unidad de Control mira la bandera Z: vale 1, porque el acumulador es 0. Entonces salta y el PC pasa a ${a}.`});}
       else E({rtl:'si Z=1: PC ← IR.dir',hl:['ACC','UC'],text:`Salto condicional. La bandera Z vale 0 (el acumulador vale ${s.acc}), así que no salta. El PC sigue en ${s.pc}.`});
     }
   }
@@ -551,6 +561,11 @@ function renderState(s,st,prev){
   setReg('MAR',s.mar==null?'----':bin(s.mar,4),s.mar==null?'':'= '+s.mar);
   setReg('MBR',s.mdr==null?'---- ----':bin(s.mdr),s.mdr==null?'':'= '+s.mdr);
   setReg('ACC',bin(s.acc),'= '+s.acc);$('z-ACC').textContent='Z='+s.z;
+  $('z-ACC').classList.toggle('look',st.rtl.startsWith('si Z=1'));$('z-ACC').classList.toggle('z1',s.z===1);
+  // flecha curva de salto sobre la memoria: de la celda del salto a la celda destino
+  const jg=$('jumpg');jg.innerHTML='';
+  if(st.jump){const y0=52+28*st.jump.from+12.5,y1=52+28*st.jump.to+12.5,d=`M 966 ${y0} C 1000 ${y0}, 1000 ${y1}, 969 ${y1}`,an=reduce?'':' draw';
+    jg.innerHTML=`<path class="halo${an}" pathLength="1" d="${d}"/><path class="${an}" pathLength="1" d="${d}"/><path class="head" d="M 969 ${y1} l 9 -5.5 v 11 z"/>`;}
   $('t-uc').innerHTML=s.uc?s.uc.replace(/^([01]{4})/,'<tspan class="opc">$1</tspan>'):'—';$('t-sig').textContent='señal: '+(s.sig||'—');
   $('t-alu').textContent=s.alu||'';
   $('t-memsig').textContent=s.sig?`señal recibida: ${s.sig}`:'';
@@ -573,7 +588,7 @@ function showCaption(st){
   $('phaseChip').textContent=PH[st.phase];
   const inCycle=st.phase==='fetch'||st.phase==='exec';$('phaseChip').hidden=inCycle;
   $('sg-fetch').classList.toggle('on',st.phase==='fetch');$('sg-exec').classList.toggle('on',st.phase==='exec');
-  $('cycleLbl').textContent=st.phase==='intro'?'Antes de empezar':st.phase==='end'?'Programa terminado':`Ciclo de instrucción n.º ${st.cycle} · ${st.label}`;
+  $('cycleLbl').textContent=st.phase==='intro'?'Antes de empezar':st.phase==='end'?'Programa terminado':`Ciclo de instrucción n.º ${st.cycle} · ${st.label}`+(st.vuelta?` · vuelta ${st.vuelta}`:'');
   $('rtl').textContent=inCycle?'':(st.rtl||'');
   const mic=$('micro');mic.innerHTML='';
   if(inCycle){const same=j=>steps[j].phase===st.phase&&steps[j].cycle===st.cycle;let a=cur,b=cur;while(a>0&&same(a-1))a--;while(b<steps.length-1&&same(b+1))b++;
@@ -722,6 +737,8 @@ $('preset').onchange=e=>{pause();prog=presetProg(e.target.value);progDesc=PRESET
 $('runProg').onclick=async()=>{pause();await load(true);document.querySelector('.player').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});play();};
 
 $('isaBody').innerHTML=OPS.map((o,i)=>`<tr><td class="m">${bin(i,4)}</td><td class="m">${o==='HALT'?'HALT':o+' dir'}</td><td>${ISA[o]}</td></tr>`).join('');
+// ?programa=bucle (o suma, resta) abre directo en ese ejemplo: lo usa el link del capítulo 2
+{const qp=new URLSearchParams(location.search).get('programa');if(qp&&PRESETS[qp]){prog=presetProg(qp);progDesc=PRESETS[qp].desc;$('preset').value=qp;}}
 renderEditor();load(false).then(updPlay);
 })();
 </script>

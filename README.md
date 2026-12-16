@@ -1,6 +1,6 @@
 # Dentro de la CPU · simulador del ciclo de instrucción
 
-Simulador interactivo del capítulo 1 de **InsideCPU**: una CPU de acumulador de 8 bits (4 bits de código de operación + 4 de dirección) conectada a una memoria de 16 celdas.
+Simulador interactivo de los capítulos 1 y 2 de **InsideCPU**: una CPU de acumulador de 8 bits (4 bits de código de operación + 4 de dirección) conectada a una memoria de 16 celdas.
 
 El ciclo de instrucción se presenta como en Stallings (*Organización y arquitectura de computadores*, cap. 12): **ciclo de búsqueda** (captación) y **ciclo de ejecución**. Interpretar (decodificar) el código de operación es el primer paso del ciclo de ejecución.
 
@@ -15,6 +15,17 @@ Abrilo en: https://ruiz-jose.github.io/insidecpu-simulador/
 - **Atajos de teclado.** Barra espaciadora para reproducir o pausar, y flechas ← → para avanzar o retroceder un paso.
 - **Laboratorio.** Más abajo podés elegir un ejemplo (sumar, restar, cuenta regresiva) o escribir tu propio programa celda por celda, y ejecutarlo.
 - **Repertorio de instrucciones.** También más abajo están las instrucciones: HALT, LOAD, STORE, ADD, SUB, JMP y JZ.
+
+## Capítulo 2: saltos y bucles
+
+El ejemplo **Cuenta regresiva (bucle)** acompaña el capítulo 2. Abrilo directo en: https://ruiz-jose.github.io/insidecpu-simulador/?programa=bucle
+
+El programa es `LOAD 15 · SUB 14 · STORE 15 · JZ 5 · JMP 1 · HALT`, con la celda 14 = 1 y la celda 15 = 3: resta 1 hasta llegar a 0 y da tres vueltas.
+
+- **Flecha de salto.** Cuando JMP o JZ cambian el PC, una flecha curva sobre la memoria va de la celda del salto a la celda destino.
+- **La bandera Z.** En JZ, el `Z=` del acumulador se resalta: en rojo si vale 0 (no salta) y en verde si vale 1 (salta).
+- **Contador de vueltas.** Mientras el programa está dentro del bucle, la etiqueta del ciclo dice en qué vuelta va (por ejemplo, «Ciclo de instrucción n.º 5 · JMP 1 · vuelta 1»).
+- El parámetro `?programa=` también acepta `suma` y `resta`.
 
 ## Registros
 
