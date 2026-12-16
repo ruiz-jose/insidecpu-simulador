@@ -27,6 +27,15 @@ El programa es `LOAD 15 · SUB 14 · STORE 15 · JZ 5 · JMP 1 · HALT`, con la 
 - **Contador de vueltas.** Mientras el programa está dentro del bucle, la etiqueta del ciclo dice en qué vuelta va (por ejemplo, «Ciclo de instrucción n.º 5 · JMP 1 · vuelta 1»).
 - El parámetro `?programa=` también acepta `suma` y `resta`.
 
+## Capítulo 3: del ensamblador al código máquina
+
+Abajo del laboratorio está la sección **Escribilo en ensamblador**. Abrila directo, con el programa del capítulo: https://ruiz-jose.github.io/insidecpu-simulador/?programa=bucle&vista=ensamblador
+
+- **Editor de ensamblador.** Se escribe una instrucción por línea (`LOAD 15`), con etiquetas (`bucle:` … `JMP bucle`) y datos con su dirección (`15: 3`). Lo que sigue a `;` es un comentario.
+- **Ensamblar.** Traduce cada línea a su byte y muestra el listado: dirección, ensamblador y código máquina, con el código de operación en ámbar y la dirección en celeste, como en el IR. Las etiquetas se reemplazan por su dirección (`JZ fin → JZ 5`) y aparece la tabla de símbolos. Si hay errores, los marca en su línea y no toca la memoria.
+- **Desensamblar la tabla.** Hace el camino inverso: traduce el contenido de la memoria a ensamblador.
+- En la tabla del laboratorio, la columna **En bits** también separa por colores el código de operación y la dirección.
+
 ## Registros
 
 El tamaño de cada registro sigue a su cantidad de bits: ACC, IR y MBR (8 bits) son iguales entre sí, y PC y MAR (4 bits) son más chicos. Arriba del bus interno están el IR, a la izquierda, y el MBR; debajo, el PC, a la izquierda, y el MAR.

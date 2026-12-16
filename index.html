@@ -187,6 +187,19 @@ td.m{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:now
 td.dim{color:var(--muted)}
 #runProg{background:var(--copper);border-color:var(--copper);color:#fff}
 #dirty{font-size:13px;color:var(--copper)}
+.bo{color:var(--op);font-weight:600}.ba{color:var(--addr);font-weight:600}
+.asm{margin-top:18px;border-top:1.5px solid var(--line);padding-top:14px}
+.asm h3{font-family:var(--f-body);font-size:16px;margin:0 0 6px}
+.asm p{margin:0 0 10px}
+.asm .cols{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.asm textarea{font-family:var(--f-mono);font-size:14px;line-height:1.5;width:250px;min-height:250px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--stage);color:var(--ink);resize:vertical}
+.asm .btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.asm .out{flex:1;min-width:250px}
+.asm table td.err{color:var(--copper);font-family:var(--f-body)}
+.asm .syms{font-size:13px;color:var(--muted);margin-top:6px}
+.asm .syms b{font-family:var(--f-mono);color:var(--ink)}
+.asm .msg{font-size:13px;margin-top:6px}
+.asm .msg.bad{color:var(--copper)}
 .fmt{display:flex;font-family:var(--f-mono);font-size:13px;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;max-width:360px}
 .fmt div{flex:1;padding:8px;text-align:center}
 .fmt div+div{border-left:1.5px solid var(--line)}
@@ -197,10 +210,7 @@ details{font-size:14px;color:var(--muted)}
 details summary{cursor:pointer;color:var(--ink);font-weight:500}
 details ul{margin:8px 0 0;padding-left:20px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
-body{margin:0}
-</style>
-</head>
-<body>
+body{margin:0}</style>
 
 <div class="wrap" id="app" data-phase="intro">
   <header>
@@ -370,6 +380,24 @@ body{margin:0}
           <thead><tr><th>Dir.</th><th>Contenido</th><th>Operando</th><th>En bits</th></tr></thead>
           <tbody id="edBody"></tbody>
         </table>
+      </div>
+      <div class="asm" id="asm">
+        <h3>Escribilo en ensamblador</h3>
+        <p>Escribí una instrucción por línea, como <code>LOAD 15</code>. Podés ponerle nombre a una línea (<code>bucle:</code>) y saltar a ese nombre (<code>JMP bucle</code>). Para poner un dato en una celda, escribí la dirección y el número: <code>15: 3</code>. Lo que sigue a <code>;</code> es un comentario.</p>
+        <div class="cols">
+          <div>
+            <textarea id="asmSrc" spellcheck="false" aria-label="Programa en ensamblador"></textarea>
+            <div class="btns"><button id="asmGo">Ensamblar</button><button id="asmBack" title="Traduce la tabla de arriba a ensamblador">Desensamblar la tabla</button></div>
+          </div>
+          <div class="out">
+            <div class="tscroll"><table>
+              <thead><tr><th>Dir.</th><th>Ensamblador</th><th>Código máquina</th></tr></thead>
+              <tbody id="asmList"></tbody>
+            </table></div>
+            <div class="syms" id="asmSyms"></div>
+            <div class="msg" id="asmMsg" aria-live="polite"></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -715,7 +743,8 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- Laboratorio ---------- */
 let prog=presetProg('suma'),progDesc=PRESETS.suma.desc;
-function rowBits(i){const c=prog[i];return bin(cellVal(c));}
+function bitsHtml(v,isIns){const s=bin(v);return isIns?`<span class="bo">${s.slice(0,4)}</span> <span class="ba">${s.slice(5)}</span>`:s;}
+function rowBits(i){const c=prog[i];return bitsHtml(cellVal(c),c.kind==='ins');}
 function renderEditor(){
   const tb=$('edBody');tb.innerHTML='';
   prog.forEach((c,i)=>{const tr=document.createElement('tr');
@@ -723,24 +752,77 @@ function renderEditor(){
     tr.innerHTML=`<td class="m dim">${i}</td><td>${sel}</td><td><input id="ed-arg-${i}" type="number" min="0" aria-label="Operando de la celda ${i}"></td><td class="m" id="ed-bits-${i}"></td>`;
     tb.appendChild(tr);
     const s=$('ed-op-'+i),n=$('ed-arg-'+i);
-    const sync=()=>{const c=prog[i];s.value=c.kind==='dato'?'dato':c.op;n.max=c.kind==='dato'?255:15;n.value=c.kind==='dato'?c.val:c.arg;n.disabled=c.kind==='ins'&&c.op==='HALT';$('ed-bits-'+i).textContent=rowBits(i);};
+    const sync=()=>{const c=prog[i];s.value=c.kind==='dato'?'dato':c.op;n.max=c.kind==='dato'?255:15;n.value=c.kind==='dato'?c.val:c.arg;n.disabled=c.kind==='ins'&&c.op==='HALT';$('ed-bits-'+i).innerHTML=rowBits(i);};
     s.onchange=()=>{const old=prog[i];const keep=old.kind==='dato'?old.val:old.arg;prog[i]=s.value==='dato'?{kind:'dato',val:keep&255}:{kind:'ins',op:s.value,arg:keep&15};sync();markDirty();};
-    n.oninput=()=>{let v=Math.max(0,Math.min(+n.max,Math.floor(+n.value||0)));if(prog[i].kind==='dato')prog[i].val=v;else prog[i].arg=v;$('ed-bits-'+i).textContent=rowBits(i);markDirty();};
+    n.oninput=()=>{let v=Math.max(0,Math.min(+n.max,Math.floor(+n.value||0)));if(prog[i].kind==='dato')prog[i].val=v;else prog[i].arg=v;$('ed-bits-'+i).innerHTML=rowBits(i);markDirty();};
     n.onchange=sync;sync();});
 }
+/* ---------- Ensamblador ---------- */
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function toAsm(p){
+  const lab={};let nb=0,nf=0;
+  p.forEach((c,i)=>{if(c.kind==='ins'&&(c.op==='JMP'||c.op==='JZ')&&lab[c.arg]==null)lab[c.arg]=c.arg<=i?(nb++?'bucle'+nb:'bucle'):(nf++?'fin'+nf:'fin');});
+  let last=-1;const L=[];
+  p.forEach((c,i)=>{
+    if(c.kind==='dato'){if(c.val||lab[i]!=null)L.push(`${i}: ${lab[i]!=null?lab[i]+': ':''}${c.val}`);return;}
+    const pre=(i!==last+1?i+': ':'')+(lab[i]!=null?lab[i]+': ':'');
+    const arg=c.op==='HALT'?'':' '+((c.op==='JMP'||c.op==='JZ')&&lab[c.arg]!=null?lab[c.arg]:c.arg);
+    L.push((pre||'        ').padEnd(pre?0:8)+c.op+arg);last=i;});
+  return L.map(l=>l.replace(/^(\w+: )(?!\d)/,m=>m.padEnd(8))).join('\n');
+}
+function assemble(src){
+  const errs=[],syms={},items=[];let pc=0;
+  src.split('\n').forEach((raw,ln)=>{
+    let s=raw.replace(/;.*$/,'').trim();if(!s)return;let m;
+    if((m=s.match(/^(\d+)\s*:\s*(.*)$/))){pc=+m[1];s=m[2].trim();}
+    if((m=s.match(/^([A-Za-zñÑáéíóú_][\wñÑáéíóú]*)\s*:\s*(.*)$/))){const k=m[1].toLowerCase();
+      if(syms[k]!=null)errs.push({ln,addr:pc,s:raw.trim(),msg:`La etiqueta «${m[1]}» está repetida.`});syms[k]=pc;s=m[2].trim();}
+    if(s)items.push({ln,addr:pc++,s});});
+  const used={};
+  items.forEach(it=>{
+    if(it.addr>15){it.err='No entra: la memoria tiene celdas de 0 a 15.';return;}
+    if(used[it.addr]!=null){it.err=`La celda ${it.addr} ya está ocupada.`;return;}used[it.addr]=1;
+    if(/^\d+$/.test(it.s)){const v=+it.s;if(v>255){it.err='Un dato de 8 bits va de 0 a 255.';return;}it.cell={kind:'dato',val:v};return;}
+    const [w,a,extra]=it.s.split(/\s+/);const op=w.toUpperCase();
+    if(!OPS.includes(op)){it.err=`No conozco la instrucción «${w}».`;return;}
+    if(extra){it.err='Sobra algo: cada instrucción lleva un solo operando.';return;}
+    if(op==='HALT'){if(a){it.err='HALT no lleva operando.';return;}it.cell={kind:'ins',op,arg:0};return;}
+    if(a==null){it.err=`A ${op} le falta la dirección.`;return;}
+    let v;if(/^\d+$/.test(a))v=+a;else if(syms[a.toLowerCase()]!=null)v=syms[a.toLowerCase()];else{it.err=`No encuentro la etiqueta «${a}».`;return;}
+    if(v>15){it.err='La dirección va de 0 a 15 (4 bits).';return;}
+    it.cell={kind:'ins',op,arg:v};});
+  return {items,syms,errs:errs.concat(items.filter(i=>i.err))};
+}
+function showAsm(res){
+  $('asmList').innerHTML=res.items.slice().sort((a,b)=>a.addr-b.addr||a.ln-b.ln).map(it=>{
+    const txt=it.cell?(it.cell.kind==='dato'?String(it.cell.val):fmtIns(it.cell.op,it.cell.arg)):esc(it.s);
+    const src=it.cell&&it.cell.kind==='ins'&&!/^\w+\s+\d+$|^HALT$/i.test(it.s)?`${esc(it.s)} → ${txt}`:txt;
+    return `<tr><td class="m dim">${it.addr}</td><td class="m">${src}</td>${it.err?`<td class="err">${it.err}</td>`:`<td class="m">${bitsHtml(cellVal(it.cell),it.cell.kind==='ins')}</td>`}</tr>`;}).join('');
+  const ks=Object.keys(res.syms);
+  $('asmSyms').innerHTML=ks.length?'Tabla de símbolos: '+ks.map(k=>`<b>${esc(k)}</b> = ${res.syms[k]}`).join(' · '):'';
+}
+$('asmGo').onclick=()=>{
+  const res=assemble($('asmSrc').value);showAsm(res);const m=$('asmMsg');
+  if(res.errs.length){m.className='msg bad';m.textContent=`Hay ${res.errs.length} ${res.errs.length>1?'errores':'error'}: corregilos y volvé a ensamblar. La memoria no cambió.`;return;}
+  const p=[];for(let i=0;i<16;i++)p.push({kind:'dato',val:0});res.items.forEach(it=>p[it.addr]=it.cell);
+  pause();prog=p;renderEditor();markDirty();progDesc='Es un programa escrito en ensamblador en el laboratorio.';
+  m.className='msg';m.textContent='Listo: el programa quedó en la memoria (la tabla de arriba). Tocá «Ejecutar este programa ▶» para verlo andar.';
+};
+$('asmBack').onclick=()=>{$('asmSrc').value=toAsm(prog);showAsm(assemble($('asmSrc').value));$('asmMsg').textContent='';};
+function syncAsm(){$('asmSrc').value=toAsm(prog);showAsm(assemble($('asmSrc').value));$('asmMsg').textContent='';}
 function markDirty(){$('dirty').hidden=false;progDesc='Es un programa armado en el laboratorio.';}
 function load(jump){
   data=build(prog,progDesc);steps=data.steps;answered.clear();renderTimeline();$('dirty').hidden=true;
   return advanceTo(jump?data.introLen-1:0,false);
 }
-$('preset').onchange=e=>{pause();prog=presetProg(e.target.value);progDesc=PRESETS[e.target.value].desc;renderEditor();load(true).then(updPlay);};
+$('preset').onchange=e=>{pause();prog=presetProg(e.target.value);progDesc=PRESETS[e.target.value].desc;renderEditor();syncAsm();load(true).then(updPlay);};
 $('runProg').onclick=async()=>{pause();await load(true);document.querySelector('.player').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});play();};
 
 $('isaBody').innerHTML=OPS.map((o,i)=>`<tr><td class="m">${bin(i,4)}</td><td class="m">${o==='HALT'?'HALT':o+' dir'}</td><td>${ISA[o]}</td></tr>`).join('');
-// ?programa=bucle (o suma, resta) abre directo en ese ejemplo: lo usa el link del capítulo 2
+// ?programa=bucle (o suma, resta) abre directo en ese ejemplo: lo usa el link del capítulo 2 (y el 3, con &vista=ensamblador)
 {const qp=new URLSearchParams(location.search).get('programa');if(qp&&PRESETS[qp]){prog=presetProg(qp);progDesc=PRESETS[qp].desc;$('preset').value=qp;}}
-renderEditor();load(false).then(updPlay);
+renderEditor();syncAsm();load(false).then(updPlay);
+// ?vista=ensamblador lleva directo al editor de ensamblador (capítulo 3)
+if(new URLSearchParams(location.search).get('vista')==='ensamblador')setTimeout(()=>$('asm').scrollIntoView({block:'start'}),300);
 })();
 </script>
-</body>
-</html>
