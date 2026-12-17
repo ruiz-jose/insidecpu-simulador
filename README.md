@@ -48,6 +48,15 @@ Debajo del ensamblador está la sección **La ALU por dentro**. Abrila directo: 
 - **La bandera Z.** Si el resultado es 0, la compuerta NOR de los 8 bits enciende Z, la que usa JZ.
 - **Conectada al programa.** Cuando la animación de arriba ejecuta ADD o SUB, la cuenta aparece sola en la ALU.
 
+## Capítulo 5: la Unidad de Control por dentro
+
+Debajo de la ALU está la sección **La Unidad de Control por dentro**. Abrila directo: https://ruiz-jose.github.io/insidecpu-simulador/?vista=uc
+
+- **Señales de control.** Diez lámparas (cargar MAR, LEER, ESCRIBIR, PC + 1, cargar IR, cargar MBR, cargar ACC, cargar PC, SUMAR, RESTAR) muestran qué órdenes da la Unidad de Control en el paso actual.
+- **El reloj.** Un pulso por paso: el recuadro marca en qué paso (T0, T1, …) está la instrucción, junto con su código de operación.
+- **La tabla de microinstrucciones.** Cada fila es un paso de la instrucción actual con sus unos y ceros; la fila en curso se resalta. ADD 15 tarda 9 pasos (T0–T8) y enciende LEER dos veces: en T1 trae la instrucción y en T6 el dato.
+- **Conectada al programa.** Se actualiza sola al avanzar la animación de arriba, con cualquier programa del laboratorio.
+
 ## Registros
 
 El tamaño de cada registro sigue a su cantidad de bits: ACC, IR y MBR (8 bits) son iguales entre sí, y PC y MAR (4 bits) son más chicos. Arriba del bus interno están el IR, a la izquierda, y el MBR; debajo, el PC, a la izquierda, y el MAR.

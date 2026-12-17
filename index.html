@@ -218,6 +218,25 @@ td.dim{color:var(--muted)}
 .alu .zl{display:inline-block;padding:2px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted)}
 .alu .zl.on{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel));font-weight:600}
 .alu .msg{font-size:14px;min-height:20px}
+.uc{margin-top:18px;border-top:1.5px solid var(--line);padding-top:14px;display:grid;gap:10px}
+.uc h3{font-family:var(--f-body);font-size:16px;margin:0}
+.uc p{margin:0}
+.uc .info{font-family:var(--f-mono);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.uc .info b{color:var(--copper)}
+.uc .lamps{display:flex;flex-wrap:wrap;gap:6px}
+.uc .lamp{font-family:var(--f-mono);font-size:12px;padding:3px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted);transition:background .2s,color .2s}
+.uc .lamp.on{background:var(--copper);border-color:var(--copper);color:var(--stage);font-weight:700}
+.uc svg.clk{display:block;max-width:520px;width:100%;height:auto}.uc svg.clk:empty{display:none}
+.mt{border-collapse:collapse;font-family:var(--f-mono);font-size:12px;font-variant-numeric:tabular-nums}
+.mt th{font-weight:500;color:var(--muted);padding:2px 5px;font-size:10px;white-space:nowrap}
+.mt td{text-align:center;padding:3px 5px;color:var(--muted)}
+.mt td.one{color:var(--copper);font-weight:700}
+.mt td.st{text-align:left;color:var(--ink);white-space:nowrap}
+.mt td.t{color:var(--muted);font-weight:600}
+.mt tr.f td.t{color:var(--fetch)}.mt tr.e td.t{color:var(--exec)}
+.mt tr.cur td{background:var(--selfill)}
+.mt tr.cur td.t{box-shadow:inset 3px 0 0 var(--copper)}
+.mt tr.todo td{opacity:.45}
 .alu .sync{font-size:12px;color:var(--copper)}
 .asm .msg{font-size:13px;margin-top:6px}
 .asm .msg.bad{color:var(--copper)}
@@ -437,6 +456,14 @@ body{margin:0}</style>
         <div class="out" id="aluOut"></div>
         <div class="msg" id="aluMsg" aria-live="polite"></div>
       </div>
+      <div class="uc" id="uc">
+        <h3>La Unidad de Control por dentro</h3>
+        <p>La Unidad de Control no hace cuentas: da órdenes. En cada pulso del reloj avanza un paso y enciende algunas <b>señales de control</b>. Qué señales se encienden lo deciden el código de operación del IR y el número de paso. Avanzá el programa de arriba y mirá la tabla de la instrucción: cada fila es una <b>microinstrucción</b>, un paso con sus unos y ceros.</p>
+        <div class="info" id="ucInfo"></div>
+        <svg class="clk" id="ucClk" viewBox="0 0 520 54" aria-hidden="true"></svg>
+        <div class="lamps" id="ucLamps" aria-live="polite"></div>
+        <div class="tscroll"><table class="mt" id="ucTable"></table></div>
+      </div>
     </div>
 
     <div class="panel">
@@ -635,6 +662,7 @@ function renderState(s,st,prev){
   $('t-uc').innerHTML=s.uc?s.uc.replace(/^([01]{4})/,'<tspan class="opc">$1</tspan>'):'—';$('t-sig').textContent='señal: '+(s.sig||'—');
   $('t-alu').textContent=s.alu||'';
   {const m=/^(\d+) ([+−]) (\d+)/.exec(s.alu||'');if(m&&(st.rtl.startsWith('ALU ←')||st.rtl==='ACC ← ALU'))aluSet(+m[1],m[2]==='+'?'ADD':'SUB',+m[3],st.rtl==='ACC ← ALU'?8:0,true);}
+  ucDraw(st);
   $('t-memsig').textContent=s.sig?`señal recibida: ${s.sig}`:'';
   $('w-ctrl').classList.toggle('active',!!s.sig);
   ['fetch','exec'].forEach(p=>$('lamp-'+p).classList.toggle('on',st.phase===p));
@@ -651,6 +679,36 @@ function renderState(s,st,prev){
 }
 const rich=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/⟨(.*?)⟩/g,'<code>$1</code>');
 const plain=t=>t.replace(/,?\s*⟨[01 ]+⟩,?/g,'').replace(/⟨(.*?)⟩/g,'$1').replace(/←/g,'recibe').replace(/\s+/g,' ');
+// Unidad de Control por dentro (capítulo 5): señales de cada paso, reloj y tabla de microinstrucciones
+const UCS=['cargar MAR','LEER','ESCRIBIR','PC + 1','cargar IR','cargar MBR','cargar ACC','cargar PC','SUMAR','RESTAR'];
+function ucSigs(st){const r=st.rtl||'';
+  if(r==='MAR ← PC'||r==='MAR ← IR.dir')return['cargar MAR'];
+  if(r==='MBR ← M[MAR]')return['LEER'];
+  if(r==='PC ← PC + 1')return['PC + 1'];
+  if(r==='IR ← MBR')return['cargar IR'];
+  if(r==='ACC ← MBR'||r==='ACC ← ALU')return['cargar ACC'];
+  if(r.startsWith('ALU ←'))return[r.includes('−')?'RESTAR':'SUMAR'];
+  if(r==='MBR ← ACC')return['cargar MBR'];
+  if(r==='M[MAR] ← MBR')return['ESCRIBIR'];
+  if(r==='PC ← IR.dir')return['cargar PC'];
+  if(r.startsWith('si Z=1'))return st.jump?['cargar PC']:[];
+  return[];}
+function ucDraw(st){
+  const i=steps.indexOf(st),inC=st.phase==='fetch'||st.phase==='exec';
+  let a=i,b=i;const same=j=>(steps[j].phase==='fetch'||steps[j].phase==='exec')&&steps[j].cycle===st.cycle;
+  if(inC){while(a>0&&same(a-1))a--;while(b<steps.length-1&&same(b+1))b++;}
+  const on=inC?ucSigs(st):[];
+  $('ucLamps').innerHTML=UCS.map(x=>`<span class="lamp${on.includes(x)?' on':''}">${x}</span>`).join('');
+  if(!inC){$('ucInfo').innerHTML='Avanzá el programa de arriba: acá se encienden las señales de cada paso.';$('ucClk').innerHTML='';$('ucTable').innerHTML='';return;}
+  const n=b-a+1,k=i-a,ir=steps[b].s.ir,ins=ir==null?'—':dis(ir);
+  $('ucInfo').innerHTML=`<span>Instrucción: <b>${ins}</b></span><span>cód. op.: <b>${ir==null?'—':bin(ir>>4,4)}</b></span><span>paso <b>T${k}</b> de T0–T${n-1}</span>`;
+  const w=500/n;let d='M10,40';for(let j=0;j<n;j++)d+=` H${10+j*w+w*.1} V8 H${10+j*w+w*.6} V40`;d+=' H510';
+  $('ucClk').innerHTML=`<rect x="${10+k*w}" y="2" width="${w}" height="44" rx="6" fill="color-mix(in srgb,var(--copper) 18%,transparent)" stroke="var(--copper)" stroke-width="1.5"/><path d="${d}" fill="none" stroke="var(--copper)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const AB={'cargar MAR':'c. MAR','ESCRIBIR':'ESCRIB.','PC + 1':'PC+1','cargar IR':'c. IR','cargar MBR':'c. MBR','cargar ACC':'c. ACC','cargar PC':'c. PC'};
+  let h='<thead><tr><th></th><th>paso</th>'+UCS.map(x=>`<th title="${x}">${AB[x]||x}</th>`).join('')+'</tr></thead><tbody>';
+  for(let j=a;j<=b;j++){const sg=ucSigs(steps[j]),cl=(steps[j].phase==='fetch'?'f':'e')+(j===i?' cur':j>i?' todo':'');
+    h+=`<tr class="${cl}"><td class="t">T${j-a}</td><td class="st">${steps[j].rtl}</td>`+UCS.map(x=>sg.includes(x)?'<td class="one">1</td>':'<td>0</td>').join('')+'</tr>';}
+  $('ucTable').innerHTML=h+'</tbody>';}
 function showCaption(st){
   $('phaseChip').textContent=PH[st.phase];
   const inCycle=st.phase==='fetch'||st.phase==='exec';$('phaseChip').hidden=inCycle;
@@ -899,5 +957,7 @@ renderEditor();syncAsm();load(false).then(updPlay);
 if(new URLSearchParams(location.search).get('vista')==='ensamblador')setTimeout(()=>$('asm').scrollIntoView({block:'start'}),300);
 // ?vista=alu lleva directo a «La ALU por dentro» (capítulo 4)
 if(new URLSearchParams(location.search).get('vista')==='alu')setTimeout(()=>$('alu').scrollIntoView({block:'start'}),300);
+// ?vista=uc lleva directo a «La Unidad de Control por dentro» (capítulo 5)
+if(new URLSearchParams(location.search).get('vista')==='uc')setTimeout(()=>$('uc').scrollIntoView({block:'start'}),300);
 })();
 </script>
