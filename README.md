@@ -34,6 +34,17 @@ Abajo del laboratorio está la sección **Escribilo en ensamblador**. Abrila dir
 - **Editor de ensamblador.** Se escribe una instrucción por línea (`LOAD 15`), con etiquetas (`bucle:` … `JMP bucle`) y datos con su dirección (`15: 3`). Lo que sigue a `;` es un comentario.
 - **Ensamblar.** Traduce cada línea a su byte y muestra el listado: dirección, ensamblador y código máquina, con el código de operación en ámbar y la dirección en celeste, como en el IR. Las etiquetas se reemplazan por su dirección (`JZ fin → JZ 5`) y aparece la tabla de símbolos. Si hay errores, los marca en su línea y no toca la memoria.
 - **Desensamblar la tabla.** Hace el camino inverso: traduce el contenido de la memoria a ensamblador.
+
+## Capítulo 4: la ALU por dentro
+
+Debajo del ensamblador está la sección **La ALU por dentro**. Abrila directo: https://ruiz-jose.github.io/insidecpu-simulador/?vista=alu
+
+- **La suma en columnas.** Se eligen dos números (0 a 255) y la operación, y la ALU suma bit a bit como en la escuela, pero en binario. Cada columna es un sumador completo: la fila de arriba muestra el acarreo que pasa a la columna de la izquierda.
+- **Paso ▶ / Todo.** Resuelve un bit por vez, con el mensaje de cada columna («Bit 2: 1 + 0 + 1 = 10 → escribo 0 y me llevo 1»), o los ocho de una vez.
+- **255 + 1 = 0.** El acarreo que sale del bit 7 se marca en rojo y se pierde: los números dan la vuelta, como un cuentakilómetros (módulo 256).
+- **La resta.** Para SUB, el segundo número pasa por NOT y el acarreo inicial es 1 (complemento a dos): 3 − 1 = 3 + 1111 1110 + 1 = 2.
+- **La bandera Z.** Si el resultado es 0, la compuerta NOR de los 8 bits enciende Z, la que usa JZ.
+- **Conectada al programa.** Cuando la animación de arriba ejecuta ADD o SUB, la cuenta aparece sola en la ALU.
 - En la tabla del laboratorio, la columna **En bits** también separa por colores el código de operación y la dirección.
 
 ## Registros
