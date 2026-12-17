@@ -35,6 +35,8 @@ Abajo del laboratorio está la sección **Escribilo en ensamblador**. Abrila dir
 - **Ensamblar.** Traduce cada línea a su byte y muestra el listado: dirección, ensamblador y código máquina, con el código de operación en ámbar y la dirección en celeste, como en el IR. Las etiquetas se reemplazan por su dirección (`JZ fin → JZ 5`) y aparece la tabla de símbolos. Si hay errores, los marca en su línea y no toca la memoria.
 - **Desensamblar la tabla.** Hace el camino inverso: traduce el contenido de la memoria a ensamblador.
 
+- En la tabla del laboratorio, la columna **En bits** también separa por colores el código de operación y la dirección.
+
 ## Capítulo 4: la ALU por dentro
 
 Debajo del ensamblador está la sección **La ALU por dentro**. Abrila directo: https://ruiz-jose.github.io/insidecpu-simulador/?vista=alu
@@ -45,7 +47,6 @@ Debajo del ensamblador está la sección **La ALU por dentro**. Abrila directo: 
 - **La resta.** Para SUB, el segundo número pasa por NOT y el acarreo inicial es 1 (complemento a dos): 3 − 1 = 3 + 1111 1110 + 1 = 2.
 - **La bandera Z.** Si el resultado es 0, la compuerta NOR de los 8 bits enciende Z, la que usa JZ.
 - **Conectada al programa.** Cuando la animación de arriba ejecuta ADD o SUB, la cuenta aparece sola en la ALU.
-- En la tabla del laboratorio, la columna **En bits** también separa por colores el código de operación y la dirección.
 
 ## Registros
 
