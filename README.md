@@ -57,6 +57,15 @@ Debajo de la ALU está la sección **La Unidad de Control por dentro**. Abrila d
 - **La tabla de microinstrucciones.** Cada fila es un paso de la instrucción actual con sus unos y ceros; la fila en curso se resalta. ADD 15 tarda 9 pasos (T0–T8) y enciende LEER dos veces: en T1 trae la instrucción y en T6 el dato.
 - **Conectada al programa.** Se actualiza sola al avanzar la animación de arriba, con cualquier programa del laboratorio.
 
+## Capítulo 6: la memoria por dentro
+
+Debajo de la Unidad de Control está la sección **La memoria por dentro**. Abrila directo: https://ruiz-jose.github.io/insidecpu-simulador/?vista=memoria
+
+- **El latch.** Dos compuertas NOR en lazo con los botones SET y RESET. Encendé SET y apagalo: Q sigue en 1, porque el bit quedó trabado en el lazo. Con los dos encendidos aparece el estado prohibido.
+- **El decodificador 4 → 16.** Los 4 bits del MAR encienden una sola de las 16 salidas, y se resalta esa fila de 8 bits de la memoria.
+- **Leer y escribir.** Cuando el paso enciende LEER o ESCRIBIR, la fila elegida se ilumina con sus bits y la flecha hacia o desde el MBR. Con el programa de la suma, STORE 13 escribe 0000 1000 solo en la fila 13; las otras 15 no cambian.
+- **Conectada al programa.** Se actualiza sola al avanzar la animación de arriba, con cualquier programa del laboratorio.
+
 ## Registros
 
 El tamaño de cada registro sigue a su cantidad de bits: ACC, IR y MBR (8 bits) son iguales entre sí, y PC y MAR (4 bits) son más chicos. Arriba del bus interno están el IR, a la izquierda, y el MBR; debajo, el PC, a la izquierda, y el MAR.
